@@ -1,0 +1,50 @@
+<view class="shell application">
+  <view class="hero">
+    <view class="hero-title">3D 打印申请</view>
+    <view class="subtitle">写下想打印的物品，<view>由工坊审核后安排建模。</view></view>
+    <view class="spark"></view><view class="ring"></view><view class="spark tiny"></view>
+    <image class="printer" src="/assets/printer.png" mode="aspectFit" aria-hidden="true"/>
+  </view>
+  <view wx:if="{{!viewer}}" class="growth-bar spread">
+    <view><view class="growth-title">每日签到领成长值</view><view class="growth-note">前 3 次申请免成长值</view></view>
+    <button class="day-btn" bindtap="signIn" loading="{{authBusy}}" disabled="{{authBusy}}">{{workshop ? '登录 / 注册' : (local ? '本机模拟登录':'微信一键登录')}}</button>
+  </view>
+  <include src="../queue/member.wxml"/>
+  <view class="panel">
+    <view class="agree">
+      <view class="agree-toggle" bindtap="toggleAgreement" aria-role="checkbox" aria-checked="{{agreed}}">
+        <view class="tick {{agreed ? 'ticked' : ''}}"></view>我已阅读并同意
+      </view>
+      <button class="link" bindtap="rules">《3D 打印规则须知》</button>
+      <text class="rule-count">100 条</text>
+    </view>
+    <view class="fields {{agreed ? '' : 'muted'}}">
+      <view class="label"><image class="icon" src="/assets/box-on.png"/>打印名称</view>
+      <view class="name-field spread">
+        <input value="{{name}}" disabled="{{!agreed || busy}}" maxlength="-1" placeholder="{{agreed ? '例如，一只背着书包的小恐龙' : '请先勾选同意规则'}}" placeholder-class="hint" bindinput="editName" confirm-type="done" aria-label="打印名称"/>
+        <text class="hint">{{length}}/80</text>
+      </view>
+      <view class="spread color-heading">
+        <view class="label"><image class="icon" src="/assets/palette.png"/>打印颜色</view>
+        <button class="link" disabled="{{!agreed || busy}}" bindtap="preview"><image class="icon" src="/assets/eye.png"/>小兔预览</button>
+      </view>
+      <view class="tones">
+        <view wx:for="{{swatches}}" wx:key="name" class="swatch {{color === item.name ? 'is-active' : ''}}" bindtap="pickColor" data-name="{{item.name}}" aria-role="radio" aria-checked="{{color === item.name}}">
+          <view class="sample {{item.name === '雪白' ? 'white' : ''}}" style="background-color:{{item.hex}}"></view>{{item.name}}
+        </view>
+      </view>
+      <view class="label speed-heading"><image class="icon" src="/assets/gauge.png"/>打印速度</view>
+      <view class="speeds spread">
+        <view wx:for="{{speeds}}" wx:key="value" data-speed="{{item.value}}" class="speed {{speed === item.value ? 'selected' : ''}}" bindtap="pickSpeed" aria-role="radio" aria-checked="{{speed === item.value}}">
+          <view class="speed-text">{{item.value}}%</view>{{item.name}}
+        </view>
+      </view>
+    </view>
+    <view wx:if="{{error}}" class="error">{{error}}</view>
+    <view class="hint fee-note">成长值用于申请。提交时不会扣钱，打印费用由负责人审核后确认。</view>
+    <view wx:if="{{growth && growth.cost > growth.balance}}" class="shortfall">还差 {{growth.cost-growth.balance}} 点成长值，{{growth.checked ? '明天可继续签到。':'可以先签到领取奖励。'}}</view>
+    <button class="primary submit" bindtap="submit" disabled="{{!agreed || busy || confirming || authBusy || signing}}" loading="{{busy}}">
+      <image wx:if="{{!busy}}" class="icon" src="/assets/send.png"/>{{busy ? '正在处理' : (!viewer ? '登录后提交' : (!growth ? '提交申请' : (growth.cost > growth.balance ? '查看签到进度' : (growth.cost ? '提交申请 · 5 点成长值':'提交申请 · 免成长值'))))}}
+    </button>
+  </view>
+</view>
