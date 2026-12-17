@@ -10,6 +10,9 @@ ready() {
 }
 launch_layerforge() {
   local app="/Applications/wechatwebdevtools.app"
+  if grep -Eq '^LAYERFORGE_SMS_PREVIEW=1$' "$root/server/.env.local"; then
+    bash "$root/打开验证码收件箱.command" || echo '可稍后双击「打开验证码收件箱」重试。'
+  fi
   echo "请在微信开发者工具中打开最近项目 LayerForge。首次使用请导入以下项目目录。"
   echo "$root"
   if [ -x "$app/Contents/MacOS/cli" ]; then
@@ -33,7 +36,7 @@ if ! node -e 'const [major,minor]=process.versions.node.split(".").map(Number);p
   echo '请先安装 Node.js 22.13 或更新版本。'
   exit 1
 fi
-node scripts/local-init.mjs
+node scripts/local-init.mjs --sms-preview
 cd server
 [ -x node_modules/.bin/next ] || npm ci --no-audit --no-fund
 if [ ! -f .next/BUILD_ID ] || [ -n "$(find app lib public next.config.ts package-lock.json -newer .next/BUILD_ID -print -quit)" ]; then
