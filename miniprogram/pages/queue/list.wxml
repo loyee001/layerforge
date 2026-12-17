@@ -38,17 +38,17 @@
   <view class="panel record" wx:for="{{rows}}" wx:key="id">
     <view class="spread name-line">
       <view class="name">{{item.name}}</view>
-      <view class="badge {{item.status}}">{{item.badge}}</view>
+      <view class="badge {{item.status}}">{{viewer.smsPreview?'本机测试':item.badge}}</view>
     </view>
     <view class="hint">{{item.number}} · {{item.when}} · {{item.sourceName}}</view>
     <view class="hint who" wx:if="{{inbox && item.applicantName}}">申请人　{{item.applicantName}}</view>
     <view wx:if="{{item.growthCost}}" class="hint">已用 {{item.growthCost}} 点成长值</view>
-    <view class="specs row"><view class="chip" style="background-color:{{item.hex}}"></view>{{item.color}}<view class="divider"></view><image class="icon" src="/assets/gauge.png"/>{{item.speed}}%</view>
+    <view class="specs row"><text wx:if="{{item.material}}" class="material-tag">{{item.material}}</text><view class="row record-tones"><view wx:for="{{item.samples}}" wx:for-item="tone" wx:key="name" class="chip" style="background-color:{{tone.hex}}"></view></view>{{item.color}}<view class="divider"></view><image class="icon" src="/assets/gauge.png"/>{{item.speed}}%</view>
     <view class="opinion {{item.status}}" wx:if="{{item.opinion}}">
       <view class="opinion-label">{{item.heading}}</view>
       <text>{{item.opinion}}</text>
     </view>
-    <view wx:if="{{!inbox && item.hint}}" class="subtitle wait">{{item.hint}}</view>
+    <view wx:if="{{!inbox && item.hint}}" class="subtitle wait">{{viewer.smsPreview?'这条测试申请不会进入正式审核。':item.hint}}</view>
     <view class="bill" wx:if="{{item.bill}}">
       <view class="spread">
         <text>{{item.bill.label}}</text>
@@ -83,7 +83,8 @@
   </view>
   <view wx:if="{{!inbox && viewer}}" class="profile">
     <view class="spread account-links">
-      <navigator class="link" wx:if="{{workshop}}" url="/pages/account/index">账号设置</navigator>
+      <text class="hint" wx:if="{{viewer.smsPreview}}">{{viewer.username}}</text>
+      <navigator class="link" wx:elif="{{workshop}}" url="/pages/account/index">账号设置</navigator>
       <button wx:else class="link" bindtap="connect">关联网页账号</button>
       <button class="link" bindtap="signOut" disabled="{{authBusy || saving || signing || paying}}">退出登录</button>
     </view>

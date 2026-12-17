@@ -67,3 +67,9 @@ textarea { font-size: 30rpx; margin: 18rpx 0 10rpx; padding: 20rpx; width: 100%;
 .login-card .primary {margin-top:38rpx;}
 .account-links {border-bottom:1rpx solid #e0ebe7;padding-bottom:15rpx;margin-bottom:12rpx;}
 .who {word-break:break-all;}
+.specs {flex-wrap:wrap;row-gap:10rpx;}
+.specs .material-tag {padding:3rpx 10rpx;font-size:23rpx;font-weight:650;color:#23574c;background:#ebf6f1;border-radius:9rpx;margin-right:14rpx;}
+.specs .record-tones {margin-right:12rpx;}
+.specs .record-tones .chip {margin:0 0 0 -5rpx;box-shadow:0 0 0 2rpx white;}
+.specs .record-tones .chip:first-child {margin-left:0;}
+.specs .divider {margin:0 16rpx;}

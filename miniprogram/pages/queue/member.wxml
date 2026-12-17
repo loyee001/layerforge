@@ -1,4 +1,5 @@
-<block wx:if="{{viewer && workshop}}">
+<view class="trial-member" wx:if="{{viewer && viewer.smsPreview}}"><text>本机体验</text>签到和申请仅在这台电脑上可见</view>
+<block wx:elif="{{viewer && workshop}}">
   <navigator class="workshop-user spread" url="/pages/account/index">
     <view class="row"><text class="workshop-role">{{viewer.isOwner?'管理员':viewer.role==='child'?'子账号':'工坊账号'}}</text><text class="workshop-name">{{viewer.username}}</text></view>
     <view class="row">账号设置<view class="chevron"></view></view>
