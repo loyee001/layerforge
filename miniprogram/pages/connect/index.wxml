@@ -1,0 +1,32 @@
+<view class="shell">
+  <view class="panel">
+    <view class="heading">{{linked ? '已关联网页账号':'关联网页账号'}}</view>
+    <view class="subtitle">关联后，两端共享申请记录、免费次数和成长值。审核权限和微信付款仍由原账号管理。</view>
+    <view wx:if="{{error}}" class="error">{{error}}</view>
+    <view class="ok" wx:if="{{notice}}">{{notice}}</view>
+    <block wx:if="{{linked}}">
+      <view class="username">{{username}}</view>
+      <button class="secondary" bindtap="unlink" disabled="{{busy}}">解除关联</button>
+    </block>
+    <block wx:elif="{{pending && pending.username}}">
+      <view class="username">{{pending.username}}</view>
+      <view class="subtitle warning">请核对上面的用户名。只关联你自己的账号，其他人会看到你的申请并使用你的成长值。</view>
+      <button class="primary" bindtap="confirm" loading="{{busy}}" disabled="{{busy}}">确认关联</button>
+      <button class="secondary" bindtap="cancel" disabled="{{busy}}">拒绝关联</button>
+    </block>
+    <block wx:elif="{{ready}}">
+      <view class="guidance">
+        <view>1. 在网页上登录你的工坊账号。</view>
+        <view>2. 点右上角的用户名，选择「关联微信小程序」，输入关联码。</view>
+        <view>3. 回到这里核对用户名并确认。</view>
+      </view>
+      <block wx:if="{{code}}">
+        <view class="code" user-select>{{code}}</view>
+        <view class="hint">5 分钟内有效。只在工坊网页使用，请勿分享。</view>
+        <button class="primary" bindtap="copy">复制关联码</button>
+        <button class="secondary" bindtap="cancel" disabled="{{busy}}">取消关联请求</button>
+      </block>
+      <button wx:else class="primary" bindtap="start" loading="{{busy}}" disabled="{{busy}}">获取关联码</button>
+    </block>
+  </view>
+</view>

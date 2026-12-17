@@ -1,0 +1,10 @@
+.panel {margin-top:28rpx;}
+.heading {font-size:38rpx;font-weight:680;margin-bottom:18rpx;}
+.guidance {padding:28rpx;background:#f5faf8;border-radius:20rpx;font-size:28rpx;line-height:1.8;margin-top:30rpx;}
+.guidance view+view {margin-top:14rpx;}
+.username,.code,.ok {background:#e1f8ef;border-radius:20rpx;text-align:center;padding:22rpx;margin:30rpx 0 18rpx;font-weight:650;color:#00755e;font-size:35rpx;word-break:break-all;}
+.code {font-size:50rpx;letter-spacing:10rpx;}
+.hint {text-align:center;}
+.ok {font-size:27rpx;font-weight:500;}
+.warning {color:#93462d;}
+button.primary:not([size]),button.secondary:not([size]) {margin:26rpx 0 0;width:100%;}
