@@ -1,4 +1,4 @@
-const { colors, swatches } = require('../../lib/catalog')
+const { colors, selection, toggle } = require('../../lib/catalog')
 const { software, axesAt, fit, tint, yaw0, pitch0 } = require('../../lib/renderer')
 const app = getApp()
 
@@ -7,10 +7,10 @@ function distance(points) {
 }
 
 Page({
-  data:{ color:'薄荷绿', swatches, unavailable:false },
+  data:{ ...selection([]), unavailable:false },
   onLoad(query) {
     const color = decodeURIComponent(query.color || '')
-    if (swatches.some(item => item.name === color)) this.setData({color})
+    this.setData(selection(color.split('、')))
   },
   onReady() {
     this.createSelectorQuery().select('#sample').fields({node:true, size:true}).exec(rows => {
@@ -48,7 +48,7 @@ Page({
       try {
         this.renderer.draw({
           width:this.width, height:this.height, axes:axesAt(this.yaw,this.pitch),
-          zoom:this.zoom * this.scale, center:this.center, color:tint(colors[this.data.color])
+          zoom:this.zoom * this.scale, center:this.center, color:(this.data.selected.length?this.data.selected:['白色']).reduce((all,name)=>all.concat(tint(colors[name])),[])
         })
       } catch (error) { this.setData({unavailable:true}) }
     })
@@ -68,10 +68,11 @@ Page({
     this.draw()
   },
   choose(e) {
-    this.setData({color:e.currentTarget.dataset.name})
+    this.setData(toggle(this.data.selected,e.currentTarget.dataset.name))
     this.draw()
   },
   apply() {
+    if (!this.data.selected.length) return
     if (app.globalData.agreed) app.globalData.previewColor = this.data.color
     wx.navigateBack()
   },

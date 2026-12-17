@@ -1,7 +1,7 @@
 <view class="shell">
   <view class="panel">
     <view class="spread">
-      <view class="label">小兔示例 · {{color}}</view>
+      <view class="label">PLA 配色预览</view>
       <button class="link" bindtap="reset" wx:if="{{!unavailable}}"><image class="icon" src="/assets/reload.png"/>复位</button>
     </view>
     <view class="stage">
@@ -10,11 +10,11 @@
     </view>
     <view class="hint" wx:if="{{!unavailable}}">单指旋转 · 双指缩放</view>
     <view class="tones">
-      <view wx:for="{{swatches}}" wx:key="name" class="swatch {{color === item.name ? 'is-active' : ''}}" bindtap="choose" data-name="{{item.name}}" aria-role="radio" aria-checked="{{color === item.name}}">
-        <view class="sample {{item.name === '雪白' ? 'white' : ''}}" style="background-color:{{item.hex}}"></view>{{item.name}}
+      <view wx:for="{{swatches}}" wx:key="name" class="swatch {{item.checked ? 'is-active' : ''}}" bindtap="choose" data-name="{{item.name}}" aria-role="checkbox" aria-checked="{{item.checked}}">
+        <view class="sample {{item.name !== '黑色' ? 'white' : ''}}" style="background-color:{{item.hex}}"></view>{{item.name}}
       </view>
     </view>
-    <button class="primary" bindtap="apply">使用{{color}}</button>
+    <button class="primary" bindtap="apply" disabled="{{!selected.length}}">{{color?'使用'+color:'请选择至少一种颜色'}}</button>
   </view>
-  <view class="hint">小兔仅供对比颜色。实际作品以填写的打印名称为准。</view>
+  <view class="hint">可多选。小兔分色仅供参考，实际配色位置请与工坊确认。</view>
 </view>
