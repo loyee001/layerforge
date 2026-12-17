@@ -1,0 +1,7 @@
+.stage { margin: 20rpx 0; border-radius: 24rpx; overflow: hidden; background: radial-gradient(ellipse 31% 8% at 50% 88%, #c5d9d7, transparent), linear-gradient(#f8fbfc,#edf3f5); }
+canvas { height: 520rpx; width: 100%; display: block; }
+.hint { text-align: center; }
+.stage .hint { padding: 90rpx 0; }
+.tones { margin-top: 28rpx; }
+.primary { margin-top: 26rpx; }
+.shell > .hint { margin: 28rpx 12rpx; }

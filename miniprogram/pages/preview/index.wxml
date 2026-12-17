@@ -1,0 +1,20 @@
+<view class="shell">
+  <view class="panel">
+    <view class="spread">
+      <view class="label">小兔示例 · {{color}}</view>
+      <button class="link" bindtap="reset" wx:if="{{!unavailable}}"><image class="icon" src="/assets/reload.png"/>复位</button>
+    </view>
+    <view class="stage">
+      <canvas wx:if="{{!unavailable}}" id="sample" type="2d" bindtouchstart="begin" catchtouchmove="move" bindtouchend="begin" bindtouchcancel="begin"/>
+      <view wx:else class="hint">设备暂时无法显示 3D 样品，请参考下方色板。</view>
+    </view>
+    <view class="hint" wx:if="{{!unavailable}}">单指旋转 · 双指缩放</view>
+    <view class="tones">
+      <view wx:for="{{swatches}}" wx:key="name" class="swatch {{color === item.name ? 'is-active' : ''}}" bindtap="choose" data-name="{{item.name}}" aria-role="radio" aria-checked="{{color === item.name}}">
+        <view class="sample {{item.name === '雪白' ? 'white' : ''}}" style="background-color:{{item.hex}}"></view>{{item.name}}
+      </view>
+    </view>
+    <button class="primary" bindtap="apply">使用{{color}}</button>
+  </view>
+  <view class="hint">小兔仅供对比颜色。实际作品以填写的打印名称为准。</view>
+</view>
