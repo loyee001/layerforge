@@ -1,0 +1,55 @@
+<view class="shell">
+  <view class="spread team-top">
+    <view><view class="heading">我的子账号</view>
+      <view class="subtitle">{{authorized?'共 '+rows.length+' 个 · '+enabled+' 个已启用':'LayerForge · 管理员'}}</view>
+    </view>
+    <button wx:if="{{authorized && !editor}}" bindtap="edit" class="day-btn" disabled="{{loading || busy}}">＋ 新建子账号</button>
+  </view>
+  <view class="panel create" wx:if="{{editor}}">
+    <view class="spread"><view class="label">{{editor.action==='create'?'新建子账号':'重置密码'}}</view><button class="link" bindtap="close" disabled="{{busy}}">取消</button></view>
+    <view class="hint">{{editor.action==='create'?'子账号可以登录、签到、申请和申诉，只能查看自己的记录。':'账号「'+editor.username+'」的成长值和申请记录将保留。'}}</view>
+    <form bindsubmit="submit">
+      <block wx:if="{{editor.action==='create'}}">
+        <view class="field-title">用户名</view>
+        <input class="field" name="username" maxlength="48" placeholder="可用中文、英文或数字" disabled="{{busy}}" aria-label="子账号用户名" confirm-type="next"/>
+      </block>
+      <view class="field-title">{{editor.action==='create'?'初始密码':'新密码'}}</view>
+      <input class="field" password name="password" maxlength="256" placeholder="至少 8 个字符" disabled="{{busy}}" aria-label="子账号密码" confirm-type="next"/>
+      <view class="field-title">确认密码</view>
+      <input class="field" password name="confirmation" maxlength="256" placeholder="再输入一次密码" disabled="{{busy}}" aria-label="确认密码"/>
+      <view class="error" wx:if="{{error}}">{{error}}</view>
+      <button class="primary submit" form-type="submit" loading="{{busy}}" disabled="{{busy}}">{{editor.action==='create'?'创建子账号':'重置密码'}}</button>
+      <view class="hint foot">密码保存后无法查看，请提醒对方登录后自行修改。</view>
+    </form>
+  </view>
+  <block wx:else>
+    <view class="error" wx:if="{{error}}">{{error}}</view>
+    <view class="feedback" wx:if="{{feedback}}">{{feedback}}</view>
+    <view class="empty" wx:if="{{loading && !rows.length}}">正在读取子账号…</view>
+    <view wx:elif="{{!authorized}}" class="row">
+      <button class="link" bindtap="home">返回我的申请</button><button class="link" bindtap="load">重试</button>
+    </view>
+    <view class="panel empty" wx:elif="{{!rows.length}}">
+      <image src="/assets/box-on.png"/>
+      <view class="label">还没有子账号</view>
+      <view class="subtitle">给每个人一个独立账号，<view>签到、成长值和申请记录分别保存。</view></view>
+      <button class="primary" bindtap="edit">新建第一个子账号</button>
+    </view>
+    <block wx:else>
+      <view class="search row"><image class="icon" src="/assets/search.png"/><input value="{{query}}" bindinput="search" placeholder="搜索用户名" aria-label="搜索用户名"/><button wx:if="{{query}}" class="link" bindtap="clearSearch">清空</button></view>
+      <view wx:if="{{!shown.length}}" class="empty">没有匹配的用户名</view>
+      <view class="panel child" wx:for="{{shown}}" wx:key="id">
+        <view class="spread">
+          <view class="user">{{item.username}}</view>
+          <view class="state {{item.disabled?'stopped':''}}">{{item.disabled?'已停用':'使用中'}}</view>
+        </view>
+        <view class="hint">创建于 {{item.day}}</view>
+        <view class="actions row">
+          <button class="link" data-id="{{item.id}}" bindtap="edit" disabled="{{busy || loading}}">重置密码</button>
+          <button class="link {{item.disabled?'':'danger'}}" data-id="{{item.id}}" bindtap="toggle" disabled="{{busy || loading}}">{{item.disabled?'重新启用':'停用账号'}}</button>
+        </view>
+      </view>
+      <view class="hint foot">这里只显示你创建的子账号。停用账号会保留原有记录。</view>
+    </block>
+  </block>
+</view>

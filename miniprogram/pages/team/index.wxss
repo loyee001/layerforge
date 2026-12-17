@@ -1,0 +1,22 @@
+@import "../account/index.wxss";
+.team-top {margin:16rpx 3rpx 36rpx;}
+.heading {font-size:43rpx;font-weight:720;}
+.team-top .subtitle {margin-top:8rpx;}
+.create .hint {margin-top:12rpx;line-height:1.7;}
+.create .label {font-size:36rpx;}
+.empty {padding:92rpx 26rpx;text-align:center;color:#5d7974;}
+.empty image {width:94rpx;height:94rpx;margin:0 0 16rpx;}
+.empty .label {justify-content:center;font-size:35rpx;margin-bottom:12rpx;}
+.empty button.primary:not([size]) {width:370rpx;margin:42rpx auto 0;}
+.search {background:white;padding:0 24rpx;height:87rpx;border:2rpx solid #e2eeea;border-radius:22rpx;margin-bottom:22rpx;}
+.search input {flex:1;min-width:0;height:78rpx;font-size:29rpx;}
+.feedback {background:#def4e9;color:#09624e;border-radius:20rpx;padding:20rpx 24rpx;font-size:27rpx;margin-bottom:20rpx;word-break:break-all;}
+.child {margin-bottom:20rpx;padding:28rpx 30rpx 13rpx;}
+.user {font-size:34rpx;font-weight:670;word-break:break-all;}
+.state {background:#e3f7eb;padding:7rpx 17rpx;color:#087552;font-size:24rpx;border-radius:14rpx;flex:none;margin-left:12rpx;}
+.stopped {background:#edf1f2;color:#566c70;}
+.child .hint {margin-top:7rpx;}
+.actions {margin-top:25rpx;border-top:2rpx solid #edf1ef;padding-top:8rpx;}
+.actions button.link:not([size]), .row>button.link:not([size]) {width:50%;justify-content:center;padding:16rpx 4rpx;}
+.actions button.link.danger:not([type]) {color:#aa392a;}
+.foot {text-align:center;margin:30rpx 4rpx 8rpx;}
