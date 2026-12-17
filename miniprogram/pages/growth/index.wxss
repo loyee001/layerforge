@@ -1,0 +1,20 @@
+.growth-summary-card {padding:34rpx 36rpx 40rpx; text-align:center;}
+.stat {font-size:49rpx;line-height:1.35;color:#006e59;font-weight:700;}
+.stat text {font-size:25rpx;font-weight:550;}
+.heading {font-size:35rpx;font-weight:650;}
+.calendar {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12rpx;margin:28rpx 0;}
+.day {border-radius:17rpx;background:#f6f9f8;color:#576d72;font-size:22rpx;text-align:center;padding:17rpx 0;display:flex;align-items:center;flex-direction:column;}
+.day text {font-size:26rpx;font-weight:650;}
+.coin,.mark {color:#ac7013;line-height:33rpx;background:#ffe5a7;border:2rpx solid #ebc879;margin:8rpx 0;height:36rpx;width:36rpx;border-radius:100%;font-weight:650;}
+.day:last-child {color:#9a5d09;background:#fff4da;}
+.day.earned {background:#e3f8ed;color:#0b715a;}
+.mark {color:white;background:#009573;border-color:#009573;}
+.day.today {box-shadow:inset 0 0 0 3rpx #179574;}
+.rules {margin:25rpx 0 12rpx;}
+.granted {background:#e0f6ee;padding:18rpx;margin:0 0 22rpx;text-align:center;color:#006f5c;font-size:28rpx;border-radius:16rpx;}
+.ledger {margin-top:24rpx;}
+.ledger-row {font-size:27rpx;padding:20rpx 0;border-bottom:1rpx solid #e2efea;}
+.ledger-row:last-child {border:0;padding-bottom:0;}
+.positive,.negative {min-width:80rpx;text-align:right;font-weight:650;}
+.positive {color:#007c67;}
+.negative {color:#a35322;}

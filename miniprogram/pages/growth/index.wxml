@@ -1,0 +1,33 @@
+<view class="shell">
+  <view wx:if="{{memberError}}" class="error">{{memberError}} <button class="link" bindtap="retry">重新读取</button></view>
+  <block wx:if="{{growth}}">
+    <view class="growth-summary-card spread">
+      <view><view class="hint">我的成长值</view><view class="stat">{{growth.balance}}<text> 点</text></view></view>
+      <view><view class="hint">累计签到</view><view class="stat">{{growth.days}}<text> 天</text></view></view>
+      <view><view class="hint">免费申请</view><view class="stat">{{growth.free}}<text> 次</text></view></view>
+    </view>
+    <view class="panel">
+      <view class="spread"><view class="heading">每日签到</view><text class="hint">每天零点更新</text></view>
+      <view class="calendar">
+        <view wx:for="{{calendar}}" wx:key="*this" class="day {{item <= growth.days?'earned':''}} {{item === growth.days+(growth.checked?0:1) || (item===12 && growth.days>=12)?'today':''}}">
+          <view>第{{item}}天</view>
+          <view wx:if="{{item <= growth.days}}" class="mark">✓</view>
+          <view wx:else class="coin">{{item===12?'★':'+'}}</view>
+          <text>+{{item+3}}</text>
+        </view>
+      </view>
+      <view class="granted" wx:if="{{bonus}}">签到成功，获得 {{bonus}} 点成长值</view>
+      <button class="primary claim" disabled="{{growth.checked || signing}}" loading="{{signing}}" bindtap="claim">{{growth.checked?'今日已签到，明天可领 '+growth.nextReward+' 点':'立即签到，领取 '+growth.todayReward+' 点'}}</button>
+      <view class="hint rules">按北京时间每天签到一次，漏签不清零。第 12 天起，每天固定领取 15 点。</view>
+      <view class="hint">前 3 次申请免成长值，第 4 次起每次 5 点。提出申诉不扣点，打印费用另计。</view>
+    </view>
+    <view class="panel ledger" wx:if="{{growth.history.length}}">
+      <view class="heading">近期成长值明细</view>
+      <view class="spread ledger-row" wx:for="{{growth.history}}" wx:key="index">
+        <text class="hint">{{item.day}}</text><text>{{item.delta>0?'每日签到':'提交申请'}}</text>
+        <text class="{{item.delta>0?'positive':'negative'}}">{{item.delta>0?'+':''}}{{item.delta}}</text>
+      </view>
+    </view>
+  </block>
+  <view wx:elif="{{!memberError}}" class="hint">正在读取成长值…</view>
+</view>
