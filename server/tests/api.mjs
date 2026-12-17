@@ -93,7 +93,7 @@ const submit = async (headers, data, expected=201) =>
 const action = async (headers, data, expected=201) =>
   (await call("POST", "/requests/actions", headers, data, expected)).body;
 const request = () => ({
-  id:randomUUID(), name:"小熊笔筒", color:"薄荷绿", speed:100, rulesAccepted:true, qualityConfirmed:false,
+  id:randomUUID(), name:"小熊笔筒", material:"PLA",colors:["黑色","黄色"], speed:100, rulesAccepted:true, qualityConfirmed:false,
 });
 const decision = (row, revision, status, note="") => ({
   requestId:row.id, actionId:randomUUID(), revision, status, note,
@@ -168,7 +168,7 @@ async function run() {
   const item = request();
   for (const change of [
     { id:"not-a-uuid" }, { name:"  " }, { name:"换\n行" }, { name:"长".repeat(81) },
-    { speed:120 }, { speed:124 }, { speed:166 }, { speed:"66" }, { color:"蓝" },
+    { speed:120 }, { speed:124 }, { speed:166 }, { speed:"66" }, { color:"蓝" }, {colors:[]}, {colors:["黑色","黑色"]}, {colors:["白色","天空蓝"]}, {colors:"黄色"}, {material:"ABS"}, {material:null},
     { rulesAccepted:false }, { rulesAccepted:"true" }, { status:"approved" }, { qualityConfirmed:1 },
   ]) await submit(device, { ...item, ...change },400);
   await submit(device, { ...item, name:"长".repeat(3000) },413);

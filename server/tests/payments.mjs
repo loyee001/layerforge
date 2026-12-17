@@ -80,7 +80,7 @@ const login = async data => ({ authorization:"Bearer " + (await call("session",d
 const pay = (requestId,action,status=200,headers=applicant,extra={}) =>
   call("payments",{requestId,action,...extra},headers,status);
 const submit = async (headers=applicant,growthCost=0) => (await call("requests",{
-  id:randomUUID(), name:"铅笔收纳盒",color:"薄荷绿",speed:100,rulesAccepted:true,qualityConfirmed:false,growthCost,
+  id:randomUUID(), name:"铅笔收纳盒",material:"PLA",colors:["黑色","黄色"],speed:100,rulesAccepted:true,qualityConfirmed:false,growthCost,
 },headers,201)).id;
 const approve = (requestId,amountFen,status=201) => call("requests/actions",{
   requestId,actionId:randomUUID(),status:"approved",revision:0,note:"",amountFen

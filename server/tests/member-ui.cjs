@@ -105,6 +105,7 @@ async function main(){
   const add=async (label)=>{
     await b.locator(".agree input").check();
     await b.locator("#name").fill(label);
+    await b.locator('.swatch').filter({hasText:"白色"}).click();
     await b.locator(".submit").click();
   };
   for (const label of ["桌牌支架","小象书签","鲸鱼笔筒"]){
@@ -189,7 +190,7 @@ async function main(){
 
   const old=randomBytes(32).toString("hex"),id=randomUUID();
   db.prepare("INSERT INTO users VALUES(?,?,?)").run(id,"web",createHash("sha256").update("web:"+old).digest("hex"));
-  db.prepare("INSERT INTO print_requests VALUES (?,?,?,?,?,?,?,?)")
+  db.prepare("INSERT INTO print_requests(id,user_id,name,color,speed,created_at,rules_version,quality_confirmed) VALUES (?,?,?,?,?,?,?,?)")
     .run(randomUUID(),id,"旧浏览器里的作品","薄荷绿",66,new Date().toISOString(),"prior",0);
   await a.evaluate(key=>localStorage.setItem("dayin:guest:v2",key),old);
   await a.reload();

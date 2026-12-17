@@ -54,7 +54,7 @@ const mini=async devId=>{
   const {data}=await call("/session",{},{devId});
   return {authorization:"Bearer "+data.token};
 };
-const item=(name="小书架")=>({id:randomUUID(),name,speed:100,color:"薄荷绿",rulesAccepted:true,growthCost:0});
+const item=(name="小书架")=>({id:randomUUID(),name,speed:100,material:"PLA",colors:["黑色","黄色"],rulesAccepted:true,growthCost:0});
 const apply=(h,row,status=201)=>post("/requests",h,row,status);
 const link=(h,action,details={},status=200)=>post("/link",h,action?{action,...details}:undefined,status);
 
@@ -100,7 +100,7 @@ async function accounts(){
   const visitor=randomUUID(),token=randomBytes(32).toString("base64url");
   db.prepare("INSERT INTO users VALUES(?,?,?)").run(visitor,"web",sha("web:"+original));
   db.prepare("INSERT INTO sessions VALUES(?,?,?)").run(sha("bearer:"+token),visitor,Date.now()+60_000);
-  db.prepare("INSERT INTO print_requests VALUES(?,?,?,?,?,?,?,?)").run(legacy,visitor,"之前的一件作品","薄荷绿",100,new Date().toISOString(),"prior",0);
+  db.prepare("INSERT INTO print_requests(id,user_id,name,color,speed,created_at,rules_version,quality_confirmed) VALUES(?,?,?,?,?,?,?,?)").run(legacy,visitor,"之前的一件作品","薄荷绿",100,new Date().toISOString(),"prior",0);
   await call("/session",{},{visitorKey:original},400);
   await call("/requests",{authorization:"Bearer "+token},undefined,401);
   const oldCheck={action:"legacy",visitorKey:original};

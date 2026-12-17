@@ -30,7 +30,9 @@ const happy=async (browser,width)=>{
  assert.equal(await $('#name').isDisabled(),true);
  assert.equal(await $('.submit').isDisabled(),true);
  assert.equal(await $('.speeds button').count(),4);
- assert.equal(await $('.swatch').count(),10);
+ assert.equal(await $('.swatch').count(),3);
+ assert.equal(await $('.material-options input:checked').inputValue(),'PLA');
+ assert.equal(await $('.material-options label:not(.available) input:disabled').count(),3);
  await selected(100);
  await $('.agree a').click();
  await $('.rules-index').waitFor();
@@ -52,7 +54,11 @@ const happy=async (browser,width)=>{
  await $('.submit').click();
  assert.match(await $('.error').textContent(),/名称/);
  await $('#name').fill('小恐龙笔筒');
- await $('.swatch').filter({hasText:'天空蓝'}).click();
+ await $('.submit').click();
+ assert.match(await $('.order .error').innerText(),/至少选择一种/);
+ for (const tone of ['黄色','白色','黑色','白色']) await $('.swatch').filter({hasText:tone}).click();
+ assert.equal(await $('.swatch input:checked').count(),2);
+ assert.equal(await $('.material-options input:enabled').count(),1);
  await choose(66).click(); await selected(66);
  assert.equal(await $('.warning').isVisible(),false);
  await choose(124).click();
@@ -101,7 +107,8 @@ const happy=async (browser,width)=>{
    const data=await reply.json();
    assert.equal(reply.status(),201,JSON.stringify(data));
    assert.equal(data.speed,166);
-   assert.equal(data.color,'天空蓝');
+   assert.deepEqual(data.colors,['黑色','黄色']);
+   assert.equal(data.material,'PLA');
    assert.equal(data.growthCost,0);
    await $('.success[open]').waitFor();
    await $('.success a').click();
@@ -171,7 +178,7 @@ async function cross(browser) {
  const tap=dataset=>({currentTarget:{dataset}});
  await form.onShow();await form.signIn();form.onHide();
  form.toggleAgreement();form.editName({detail:{value:name}});
- form.pickColor(tap({name:"香芋紫"}));form.pickSpeed(tap({speed:124}));
+ form.pickColor(tap({name:"黄色"}));form.pickSpeed(tap({speed:124}));
  await form.submit();
  assert(!form.data.error,form.data.error);
  const card=owner.locator("article.record").filter({hasText:name});

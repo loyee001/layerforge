@@ -70,11 +70,19 @@ console.log("PASS admin provisioning, scoped child creation, no role escalation 
 const rewards=await Promise.all([call("growth",{},n),call("growth",{},w)]);
 assert.equal(rewards.reduce((s,r)=>s+r.data.awarded,0),4);
 assert.deepEqual((await call("growth",null,w)).data,(await call("growth",null,n)).data);
-const request={name:"跨端测试",color:"薄荷绿",speed:124,rulesAccepted:true,id:randomUUID(),growthCost:0};
+const request={name:"跨端测试",material:"PLA",colors:["黑色","黄色"],speed:124,rulesAccepted:true,id:randomUUID(),growthCost:0};
 await call("requests",request,n,400);
-await call("requests",{...request,qualityConfirmed:true},n,201);
+for(const bad of [{material:"PETG"},{material:"TPU"},{material:"ABS"},{material:null},{colors:[]},{colors:["黑色","黑色"]},{colors:["白色","绿色"]},{colors:["天空蓝"]}]) {
+  await call("requests",{...request,qualityConfirmed:true,...bad},n,400);
+}
+const multi=await call("requests",{...request,qualityConfirmed:true},n,201);
+assert.equal(multi.data.material,"PLA");assert.deepEqual(multi.data.colors,["黑色","黄色"]);
+await call("requests",{...request,colors:["黄色","黑色"],qualityConfirmed:true},n,200);
+await call("requests",{...request,colors:["白色"],qualityConfirmed:true},n,409);
+assert.equal((await call("growth",null,n)).data.free,2);
 const lookup=async(h,inbox=false)=>(await call("requests?filter=all"+(inbox?"&inbox=1":""),null,h)).data.rows.find(x=>x.id===request.id);
 assert.equal((await lookup(a,true)).applicantName,user);
+assert.deepEqual((await lookup(a,true)).colors,["黑色","黄色"]);assert.equal((await lookup(w)).material,"PLA");
 assert.equal((await lookup(w)).status,"pending");
 assert.equal((await lookup(w)).source,"mini");
 const act=(auth,status,revision,note,code=201)=>call("requests/actions",{actionId:randomUUID(),requestId:request.id,status,revision,note},auth,code);
@@ -152,6 +160,7 @@ const account=page("account"),manager=page("team"),form=page("apply");
 await form.onShow();form.signIn();form.onHide();
 assert.equal(navigation.at(-1),"/pages/account/index");
 account.onLoad();
+account.select("login");
 await account.submit(event({username:"admin",password:seed}));
 assert.equal(navigation.at(-1),"/pages/mine/index");
 assert.equal(api.getViewer().isOwner,true);
@@ -179,6 +188,7 @@ await form.onShow();form.onHide();
 await form.checkIn();
 assert.equal(form.data.growth.balance,4);
 form.toggleAgreement();form.editName(event("卡片支架"));
+for(const name of ["白色","黄色","黑色"]) form.pickColor(tap({name}));
 allow=false;form.pickSpeed(tap({speed:124}));assert.equal(form.data.speed,100);
 allow=true;form.pickSpeed(tap({speed:166}));assert.equal(form.data.speed,166);
 await form.submit();assert.equal(form.data.growth.free,2);
@@ -186,6 +196,7 @@ assert.match(dialogs.at(-1),/已提交/);
 const row=(await api.request("/requests?filter=all")).rows.at(0);
 assert.equal(row.source,"mini");
 assert.equal(row.speed,166);
+assert.equal(row.material,"PLA");assert.deepEqual(row.colors,["黑色","白色","黄色"]);
 const {auth:web}=await login(name,replacement,false);
 assert.equal((await lookupOwn(web)).id,row.id);
 async function lookupOwn(headers){return (await call("requests?filter=all",null,headers)).data.rows[0]}
