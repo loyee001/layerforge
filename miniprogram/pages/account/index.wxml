@@ -1,17 +1,54 @@
 <view class="shell">
   <view class="account-hero">
     <view class="brand">LayerForge</view>
-    <view class="account-title">{{viewer ? '账号设置' : mode==='reset' ? '找回密码' : '欢迎来到造物工坊'}}</view>
+    <view class="account-title">{{viewer ? '账号设置' : mode==='reset' ? '找回密码' : mode==='register'?'创建工坊账号':'登录造物工坊'}}</view>
     <view class="member-name" wx:if="{{viewer}}">{{viewer.isOwner?'管理员':viewer.role==='child'?'子账号':'工坊账号'}} · {{viewer.username}}</view>
     <image class="machine" src="/assets/printer.png" mode="aspectFit" aria-hidden="true"/>
   </view>
   <view class="panel access">
-    <view class="segments row" wx:if="{{mode!=='reset'}}">
+    <view class="segments row" wx:if="{{showPhone && !viewer && (mode==='login'||mode==='phone')}}">
+      <button class="segment {{mode==='phone'?'selected':''}}" disabled="{{busy}}" data-mode="phone" bindtap="choose">手机登录</button>
+      <button class="segment {{mode==='login'?'selected':''}}" disabled="{{busy}}" data-mode="login" bindtap="choose">密码登录</button>
+    </view>
+    <view class="segments row" wx:elif="{{mode!=='reset' && (viewer || !showPhone)}}">
       <button class="segment {{mode==='login'||mode==='password'?'selected':''}}" data-mode="{{viewer?'password':'login'}}" bindtap="choose">{{viewer?'修改密码':'登录'}}</button>
       <button class="segment {{mode==='register'||mode==='recovery'?'selected':''}}" data-mode="{{viewer?'recovery':'register'}}" bindtap="choose">{{viewer?'找回码':'注册'}}</button>
     </view>
     <view class="subtitle guide">{{help}}</view>
-    <view wx:if="{{code}}" class="safe-code">
+    <view wx:if="{{mode==='phone'}}" class="phone-pane">
+      <view class="field-title">手机号</view>
+      <view class="field row">
+        <text class="prefix">+86</text>
+        <input aria-label="手机号" type="number" maxlength="11" disabled="{{busy}}" placeholder="输入 11 位测试号码" bindinput="phoneInput"/>
+      </view>
+      <block wx:if="{{image}}">
+        <view class="spread">
+          <view class="field-title">图形验证</view>
+          <button class="link refresh-image" disabled="{{busy}}" bindtap="newImage">换一张</button>
+        </view>
+        <view class="row challenge">
+          <input wx:for="{{[inputKey]}}" wx:key="*this" class="field" aria-label="图形验证码" type="number" maxlength="4" placeholder="图中 4 位数字" disabled="{{busy}}" bindinput="imageInput" bindconfirm="sendCode"/>
+          <image class="challenge-image" src="{{image}}" aria-label="图形验证码，点按换一张" bindtap="newImage" mode="aspectFit"/>
+        </view>
+        <button class="primary submit" bindtap="sendCode" loading="{{busy}}" disabled="{{busy || !imageReady}}">验证并发送</button>
+      </block>
+      <block wx:elif="{{sent}}">
+        <view class="field-title">验证码</view>
+        <view class="field row">
+          <input wx:for="{{[inputKey]}}" wx:key="*this" type="number" aria-label="手机验证码" maxlength="6" disabled="{{busy}}" placeholder="输入 6 位验证码" bindinput="otpInput" bindconfirm="verifyCode"/>
+          <button class="link" disabled="{{busy || cooldown>0}}" bindtap="newImage">{{cooldown?cooldown+' 秒后重发':'重新发送'}}</button>
+        </view>
+        <view class="phone-success">{{phoneHint}}</view>
+        <button class="primary submit" bindtap="verifyCode" loading="{{busy}}" disabled="{{busy || !otpReady}}">登录</button>
+      </block>
+      <button wx:else class="primary submit" bindtap="newImage" disabled="{{busy}}" loading="{{busy}}">发送验证码</button>
+      <view wx:if="{{error}}" class="error" role="alert">{{error}}</view>
+      <view class="spread lower">
+        <button class="link" bindtap="inboxHelp">在哪里看验证码？</button>
+        <button class="link" data-mode="login" bindtap="choose">登录已有账号</button>
+      </view>
+    </view>
+    <view wx:elif="{{code}}" class="safe-code">
       <view class="field-title">请单独保存这组找回码</view>
       <text user-select>{{code}}</text>
       <view class="hint">长按复制。离开此页面后将隐藏，请勿转发。</view>
@@ -43,11 +80,15 @@
       <view class="error" wx:if="{{error}}">{{error}}</view>
       <button class="primary submit" form-type="submit" disabled="{{busy}}" loading="{{busy}}">{{busy?'请稍候…':mode==='reset'?'重设密码并登录':mode==='register'?'注册并登录':title}}</button>
     </form></block>
-    <view wx:if="{{!viewer}}" class="spread lower">
+    <view wx:if="{{!viewer && mode!=='phone'}}" class="spread lower">
       <button class="link" data-mode="{{mode==='login'?'register':'login'}}" bindtap="choose">{{mode==='login'?'创建新账号':'返回登录'}}</button>
       <button wx:if="{{mode==='login'}}" class="link" data-mode="reset" bindtap="choose">忘记密码？</button>
     </view>
   </view>
   <view class="hint privacy" wx:if="{{mode==='reset'}}">子账号没有找回码时，可联系管理员重置密码。</view>
+  <view class="trial-info" wx:elif="{{mode==='phone'}}">
+    <view class="trial-caption"><view class="trial-dot"></view>本机体验 · 不发送真实短信</view>
+    <view>首次验证会创建独立体验账号。签到和申请仅保存在本机，不会提交给正式工坊。</view>
+  </view>
   <view class="hint privacy" wx:elif="{{!viewer}}">首次使用可直接注册。已有子账号请直接登录。</view>
 </view>

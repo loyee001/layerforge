@@ -18,3 +18,14 @@ button.segment.selected:not([type]) {background:#fff;color:#007660;box-shadow:0 
 .safe-code {background:#ecf8f3;padding:24rpx;border-radius:22rpx;}
 .safe-code .field-title {margin-top:0;}
 .safe-code text {display:block;color:#036b5c;font-weight:650;font-family:monospace;font-size:35rpx;word-break:break-all;padding:12rpx 0 20rpx;}
+
+.prefix {color:#31514d;padding-right:20rpx;margin-right:18rpx;border-right:2rpx solid #d9e7e2;font-weight:600;}
+.challenge {justify-content:space-between;}
+.challenge .field {width:52%;padding:0 17rpx;}
+.challenge-image {width:44%;height:102rpx;border-radius:16rpx;background:#e8f5ef;}
+.refresh-image {margin-top:10rpx;}
+.phone-success {margin-top:16rpx;color:#066c59;font-size:26rpx;}
+.trial-info {padding:26rpx 30rpx;line-height:1.65;font-size:26rpx;color:#586e71;}
+.trial-caption {font-weight:620;display:flex;align-items:center;margin-bottom:7rpx;color:#2b5a53;}
+.trial-dot {height:13rpx;width:13rpx;border-radius:50%;background:#00866e;margin-right:12rpx;}
+.phone-pane .field .link {font-size:25rpx;white-space:nowrap;}
