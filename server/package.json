@@ -1,0 +1,26 @@
+{
+  "name": "layerforge",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {"node": ">=22.13.0"},
+  "scripts": {
+    "dev": "next dev -H 127.0.0.1 -p 4317",
+    "build": "next build",
+    "start": "next start -H 127.0.0.1 -p 4317",
+    "check": "tsc --noEmit",
+    "test": "node tests/api.mjs && node tests/accounts.mjs && node tests/native.mjs",
+    "test:ui": "node tests/flow.cjs && node tests/member-ui.cjs"
+  },
+  "dependencies": {
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "lucide-react": "1.92.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "typescript": "5.9.3"
+  }
+}
