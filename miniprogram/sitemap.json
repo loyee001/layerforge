@@ -1,0 +1,1 @@
+{"rules":[{"action":"allow","page":"pages/apply/index"},{"action":"allow","page":"pages/rules/index"},{"action":"disallow","page":"*"}]}

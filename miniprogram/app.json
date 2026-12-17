@@ -1,0 +1,23 @@
+{
+  "pages": ["pages/apply/index", "pages/mine/index", "pages/rules/index", "pages/inbox/index", "pages/rule/index", "pages/preview/index", "pages/growth/index", "pages/connect/index", "pages/account/index", "pages/team/index"],
+  "window": {
+    "navigationBarTitleText": "造物工坊",
+    "navigationBarBackgroundColor": "#e5f8f3",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#f5f8f9",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#60757c",
+    "selectedColor": "#007d69",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      {"pagePath": "pages/apply/index", "text": "打印申请", "iconPath": "assets/box.png", "selectedIconPath": "assets/box-on.png"},
+      {"pagePath": "pages/mine/index", "text": "我的申请", "iconPath": "assets/file.png", "selectedIconPath": "assets/file-on.png"},
+      {"pagePath": "pages/rules/index", "text": "规则须知", "iconPath": "assets/book.png", "selectedIconPath": "assets/book-on.png"}
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}
