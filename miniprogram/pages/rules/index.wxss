@@ -1,0 +1,16 @@
+.rules-shell { padding: 0 28rpx calc(164rpx + env(safe-area-inset-bottom)); }
+.search-header { position: sticky; top: 0; z-index: 1; padding: 21rpx 28rpx 17rpx; background: #e5f8f3; margin: 0 -28rpx; }
+.search { padding: 0 24rpx; background: #fff; border-radius: 21rpx; height: 86rpx; }
+.search input { flex: 1; font-size: 29rpx; margin-right: 8rpx; height: 80rpx; }
+.hint { margin-top: 18rpx; }
+.chapter { margin-bottom: 24rpx; padding: 28rpx 32rpx 6rpx; }
+.label { margin-bottom: 13rpx; font-weight: 680; }
+.entry { min-height: 92rpx; padding: 17rpx 0; border-top: 2rpx solid #f0f4f5; font-size: 29rpx; }
+.num { width: 70rpx; color: #007763; font-size: 27rpx; font-weight: 560; }
+.title { flex: 1; }
+.chevron { color: #8aaba7; margin-right: 6rpx; }
+.empty { text-align: center; }
+.empty button { justify-content: center; margin-top: 18rpx; }
+.rules-footer { position: fixed; z-index: 3; bottom: 0; left: 0; width: 100%; padding: 20rpx 32rpx calc(20rpx + env(safe-area-inset-bottom)); background: white; box-shadow: 0 -8rpx 28rpx rgba(27,68,60,.05); }
+.primary { min-width: 188rpx; }
+.agree { padding: 21rpx 0; }

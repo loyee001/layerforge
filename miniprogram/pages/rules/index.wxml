@@ -1,0 +1,29 @@
+<view class="rules-shell">
+  <view class="search-header">
+    <view class="search row">
+      <image class="icon" src="/assets/search.png"/>
+      <input placeholder="搜索规则编号、名称或内容" confirm-type="search" placeholder-class="subtitle" value="{{query}}" bindinput="update" maxlength="80" aria-label="搜索规则"/>
+      <button wx:if="{{query}}" class="link" bindtap="clearSearch">清空</button>
+    </view>
+    <view class="spread hint">
+      <text>{{query ? '找到 ' + count + ' 条规则' : '10 章 · 共 100 条'}}</text>
+      <text>点击名称查看对应规则</text>
+    </view>
+  </view>
+  <view wx:for="{{groups}}" wx:key="title" class="chapter panel">
+    <view class="label">{{item.title}}</view>
+    <navigator wx:for="{{item.entries}}" wx:for-item="entry" wx:key="num" class="entry row" url="/pages/rule/index?num={{entry.num}}">
+      <text class="num">{{entry.num}}</text><text class="title">{{entry.name}}</text><view class="chevron"></view>
+    </navigator>
+  </view>
+  <view wx:if="{{!count}}" class="panel empty">
+    <view>没有找到相关规则</view>
+    <button class="link" bindtap="clearSearch">查看全部规则</button>
+  </view>
+</view>
+<view class="rules-footer spread">
+  <view class="agree" aria-role="checkbox" aria-checked="{{agreed}}" bindtap="agree">
+    <view class="tick {{agreed ? 'ticked' : ''}}"></view>我已阅读并同意全部规则
+  </view>
+  <button class="primary" disabled="{{!agreed}}" bindtap="write">去填写</button>
+</view>
