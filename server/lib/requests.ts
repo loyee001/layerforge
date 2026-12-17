@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
-import { colors, speeds } from "../app/catalog";
+import { chosenColors, speeds, withColors } from "../app/catalog";
 import {
   maxNoteLength, pageSize, statusText, type ReviewStatus, type ReviewedRequest,
   type RequestList, type ReviewEvent,
@@ -12,7 +12,7 @@ import { availablePayMode } from "./payment";
 import { scope } from "./links";
 import { quote } from "./growth";
 
-const rulesVersion = "2026-12-16.1";
+const rulesVersion = "2026-12-17.1";
 const stale = "申请已更新，请刷新并查看最新审核记录。";
 
 // The state is derived from the last immutable event. The indexed lookup
@@ -22,7 +22,7 @@ const from = `FROM print_requests r LEFT JOIN review_events e ON
   e.request_id = r.id AND e.revision = (
     SELECT MAX(revision) FROM review_events WHERE request_id = r.id
   )`;
-const columns = `r.id, r.name, r.color, r.speed, r.created_at AS createdAt,
+const columns = `r.id, r.name, r.material, r.color, r.speed, r.created_at AS createdAt,
   COALESCE((SELECT SUM(points) FROM growth_spending WHERE request_id=r.id),0) AS growthCost,
   CASE WHEN EXISTS(SELECT 1 FROM native_submissions ns WHERE ns.request_id=r.id) THEN 'mini' ELSE u.mode END AS source, COALESCE(p.amount_fen, 0) AS amountFen, COALESCE(p.refunded_fen, 0) AS refundedFen,
   COALESCE(p.status, 'none') AS payStatus, p.mode AS payMode,
@@ -33,7 +33,7 @@ const summary = "SELECT " + columns;
 const inboxSummary = "SELECT a.username AS applicantName, " + columns +
   " LEFT JOIN browser_imports b ON b.visitor_id=r.user_id LEFT JOIN account_links l ON l.app_user_id=r.user_id"+
   " LEFT JOIN accounts a ON a.user_id=COALESCE(b.account_id,l.account_id,r.user_id)";
-type Summary = Omit<ReviewedRequest, "events" | "payMode"> & {
+type Summary = Omit<ReviewedRequest, "events" | "payMode" | "colors"> & {
   source: "web" | "wechat" | "dev" | "mini";
   payMode: "wechat" | "demo" | null;
 };
@@ -44,7 +44,7 @@ function withEvents(db: DatabaseSync, rows: Summary[]): ReviewedRequest[] {
     // Existing charges keep their original mode across configuration changes.
     const payMode = row.payMode ?? (row.status === "approved" ? "off" : availablePayMode(row.source));
     if (row.applicantName === null) delete row.applicantName;
-    byId.set(row.id, { ...row, payMode, events: [] });
+    byId.set(row.id, { ...withColors(row), payMode, events: [] });
   }
   const ids = rows.filter(row => row.revision > 0).map(row => row.id);
   if (ids.length) {
@@ -86,7 +86,7 @@ export function list(identity: Identity, params: URLSearchParams) {
 
 export function submit(identity: Identity, data: Input) {
   requireApplicant(identity);
-  checkKeys(data, ["id","name","speed","color","rulesAccepted","qualityConfirmed","growthCost"]);
+  checkKeys(data, ["id","name","speed","material","colors","rulesAccepted","qualityConfirmed","growthCost"]);
   if (data.growthCost !== undefined && data.growthCost !== 0 && data.growthCost !== 5) {
     throw new HttpError(400,"申请成长值格式不正确。");
   }
@@ -97,8 +97,11 @@ export function submit(identity: Identity, data: Input) {
   if (!name || [...name].length > 80 || /[\x00-\x1f\x7f\u2028\u2029\ud800-\udfff]/u.test(name)) {
     throw new HttpError(400, "打印名称应为 1 到 80 个字，不能包含换行。");
   }
-  const { color, speed } = data;
-  if (typeof color !== "string" || !Object.hasOwn(colors, color)) throw new HttpError(400, "请选择有效的颜色。");
+  const { material, speed } = data;
+  if(material!=="PLA") throw new HttpError(400,"目前只开放 PLA 耗材。");
+  const selection=chosenColors(data.colors);
+  if(!selection) throw new HttpError(400,"请从黑色、白色、黄色中选择至少一种颜色，不能重复。");
+  const color=selection.join("、");
   if (typeof speed !== "number" || !speeds.some(n => n === speed)) throw new HttpError(400, "请选择有效的打印速度。");
   if (speed > 100 && data.qualityConfirmed !== true) {
     throw new HttpError(400, "高速打印可能影响打印质量，请确认后再提交申请。");
@@ -109,7 +112,7 @@ export function submit(identity: Identity, data: Input) {
   return transaction("write", db => {
     const existing = db.prepare(summary + " WHERE r.id = ? AND r.user_id = ?").get(id, identity.userId) as Summary | undefined;
     if (existing) {
-      if (existing.name !== name || existing.color !== color || existing.speed !== speed) {
+      if (existing.material !== material || existing.name !== name || existing.color !== color || existing.speed !== speed) {
         throw new HttpError(409, "申请内容已改变，请重新发起申请。");
       }
       return reply(withEvents(db, [existing])[0]); // An acknowledged retry is not another submission.
@@ -124,9 +127,9 @@ export function submit(identity: Identity, data: Input) {
     }
     const debit = quote(db,identity,data.growthCost,now);
     const createdAt = new Date(now).toISOString();
-    const result = db.prepare(`INSERT INTO print_requests(id,user_id,name,color,speed,created_at,rules_version,quality_confirmed)
-      VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING`)
-      .run(id, identity.userId, name, color, speed, createdAt, rulesVersion, speed > 100 ? 1 : 0);
+    const result = db.prepare(`INSERT INTO print_requests(id,user_id,name,color,speed,created_at,rules_version,quality_confirmed,material)
+      VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING`)
+      .run(id, identity.userId, name, color, speed, createdAt, rulesVersion, speed > 100 ? 1 : 0, material);
     if (!result.changes) throw new HttpError(409, "申请编号已使用，请重新发起申请。");
     if(identity.native) db.prepare("INSERT INTO native_submissions(request_id) VALUES (?)").run(id);
     debit(id);

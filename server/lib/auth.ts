@@ -25,6 +25,13 @@ function loopback(request: Request) {
       headers.get(name)!.split(",").every(ip => localAddress.test(ip.trim())));
 }
 
+export function allowPhonePreview(request: Request) {
+  return process.env.LAYERFORGE_SMS_PREVIEW === "1" && loopback(request) &&
+    !secure(request) && new URL(request.url).protocol === "http:" &&
+    !["cf-connecting-ip","true-client-ip","via","x-forwarded-server","x-original-host"]
+      .some(header => request.headers.has(header));
+}
+
 export function secure(request: Request) {
   return (request.headers.get("x-forwarded-proto") || new URL(request.url).protocol.slice(0,-1)) === "https";
 }

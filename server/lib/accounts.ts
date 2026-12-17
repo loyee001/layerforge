@@ -85,7 +85,7 @@ function profile(sql: DatabaseSync, id: string, mini=false) {
     linked:link?.mode ?? null, hasRecovery:!!item.recovery };
 }
 
-function issue(sql: DatabaseSync, request: Request, id: string) {
+export function issue(sql: DatabaseSync, request: Request, id: string, trial=false) {
   const token = randomBytes(32).toString("base64url");
   const now = Date.now();
   const mini=native(request);
@@ -95,7 +95,7 @@ function issue(sql: DatabaseSync, request: Request, id: string) {
   sql.prepare("DELETE FROM sessions WHERE expires<=?").run(now);
   sql.prepare("INSERT INTO sessions(token_hash,user_id,expires) VALUES (?,?,?)")
     .run(memberDigest(token,mini), id, now+1000*seconds);
-  return cookie(reply({...profile(sql,id,mini),...(mini?{token}:{})}),request,token);
+  return cookie(reply({...profile(sql,id,mini),...(mini?{token}:{}),...(trial?{smsPreview:true}:{})}),request,token);
 }
 
 export function currentMember(request: Request) {

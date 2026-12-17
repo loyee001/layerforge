@@ -1,6 +1,7 @@
 import { mkdirSync, openSync, closeSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { AsyncLocalStorage } from "node:async_hooks";
 
 const schema = `
   PRAGMA busy_timeout = 5000;
@@ -133,22 +134,40 @@ const schema = `
 `;
 
 let connection: DatabaseSync | undefined;
+const isolated = new AsyncLocalStorage<DatabaseSync>();
+
+// A local phone trial never points at an installation's account database.
+// AsyncLocalStorage also keeps concurrent ordinary requests out of the trial.
+export function inIsolatedDatabase<T>(database: DatabaseSync, run: () => T) {
+  return isolated.run(database,run);
+}
 
 export function db() {
+  const scoped = isolated.getStore();
+  if (scoped) return scoped;
   if (connection) return connection;
   // The SQLite file is runtime data and must never be traced into a Next build.
   const path = resolve(/* turbopackIgnore: true */ process.env.DAYIN_DB_PATH?.trim() || "data/print.sqlite");
+  return connection = openDatabase(path);
+}
+
+export function openDatabase(path:string) {
   mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
   // SQLite uses the database file's permissions for its WAL and shared-memory files.
   closeSync(openSync(/* turbopackIgnore: true */ path, "a", 0o600));
   const database = new DatabaseSync(path);
   try {
     database.exec(schema);
+    // Keep pre-catalog orders untouched, including unknown filament types.
+    database.exec("BEGIN IMMEDIATE");
+    if(!database.prepare("SELECT 1 FROM pragma_table_info('print_requests') WHERE name='material'").get()) {
+      database.exec("ALTER TABLE print_requests ADD COLUMN material TEXT CHECK(material IS NULL OR material='PLA')");
+    }
+    database.exec("COMMIT");
   } catch (err) {
     database.close();
     throw err;
   }
-  connection = database;
   return database;
 }
 
