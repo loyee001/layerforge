@@ -1,0 +1,123 @@
+<view class="shell">
+  <view wx:if="{{signedOut}}" class="panel login-card">
+    <image class="login-printer" src="/assets/printer.png" mode="aspectFit" aria-hidden="true"/>
+    <view class="title">登录造物工坊</view>
+    <view class="subtitle">登录后可签到、查看申请和发起申诉。</view>
+    <view class="hint">{{workshop?'已有账号可直接登录，成长值和记录会自动同步。':(local?'当前为本机模拟环境，保留原模拟账号的记录。':'使用当前微信账号，无需填写手机号。')}}</view>
+    <view wx:if="{{memberError}}" class="error">{{memberError}}</view>
+    <button class="primary" bindtap="signIn" disabled="{{authBusy}}" loading="{{authBusy}}">{{workshop?'登录 / 注册':(local?'本机模拟登录':'微信一键登录')}}</button>
+  </view>
+  <block wx:else>
+  <view class="spread toolbar">
+    <view>
+      <view class="title">{{inbox ? '工坊审核' : '申请记录'}}</view>
+      <view class="subtitle">{{inbox ? '汇总所有设备提交的申请' : '查看本账号的审核结果和申诉'}}</view>
+    </view>
+    <button class="link reload" bindtap="reload" disabled="{{fetching}}"><image class="icon" src="/assets/reload.png"/>刷新</button>
+  </view>
+  <block wx:if="{{!inbox}}"><include src="member.wxml"/></block>
+  <navigator class="owner spread" wx:if="{{!inbox && viewer.isOwner && !workshop}}" url="/pages/inbox/index">
+    <view class="row"><image class="icon" src="/assets/inbox.png"/>到负责人后台审核所有申请</view>
+    <view class="chevron"></view>
+  </navigator>
+  <view class="spread status-line">
+    <view class="hint row"><view class="dot {{error ? 'offline' : ''}}"></view>{{error ? '更新失败，当前记录可能有延迟' : fetching ? '正在同步' : '每 5 秒自动更新'}}</view>
+    <navigator class="link" url="/pages/rule/index?num={{inbox ? 91 : 93}}">{{inbox ? '审核规则' : '申诉说明'}}</navigator>
+  </view>
+  <scroll-view class="tabs" scroll-x enhanced show-scrollbar="{{false}}" wx:if="{{total}}">
+    <view class="tab {{filter === item.key ? 'active' : ''}}" wx:for="{{filters}}" wx:key="key" bindtap="filter" data-key="{{item.key}}">{{item.title}} <text>{{item.count}}</text></view>
+  </scroll-view>
+  <view wx:if="{{notice}}" class="notice">{{notice}}</view>
+  <view wx:if="{{error}}" class="error">{{error}}</view>
+  <view class="panel empty" wx:if="{{!fetching && !error && !rows.length}}">
+    <image src="/assets/inbox.png"/>
+    <view class="empty-title">{{filter !== 'all' ? '没有符合条件的申请' : inbox ? '还没有收到申请' : '还没有打印申请'}}</view>
+    <button wx:if="{{filter !== 'all'}}" class="secondary" bindtap="filter" data-key="all">查看全部申请</button>
+    <button wx:elif="{{!inbox}}" class="primary" bindtap="apply">去填写申请</button>
+  </view>
+  <view class="panel record" wx:for="{{rows}}" wx:key="id">
+    <view class="spread name-line">
+      <view class="name">{{item.name}}</view>
+      <view class="badge {{item.status}}">{{item.badge}}</view>
+    </view>
+    <view class="hint">{{item.number}} · {{item.when}} · {{item.sourceName}}</view>
+    <view class="hint who" wx:if="{{inbox && item.applicantName}}">申请人　{{item.applicantName}}</view>
+    <view wx:if="{{item.growthCost}}" class="hint">已用 {{item.growthCost}} 点成长值</view>
+    <view class="specs row"><view class="chip" style="background-color:{{item.hex}}"></view>{{item.color}}<view class="divider"></view><image class="icon" src="/assets/gauge.png"/>{{item.speed}}%</view>
+    <view class="opinion {{item.status}}" wx:if="{{item.opinion}}">
+      <view class="opinion-label">{{item.heading}}</view>
+      <text>{{item.opinion}}</text>
+    </view>
+    <view wx:if="{{!inbox && item.hint}}" class="subtitle wait">{{item.hint}}</view>
+    <view class="bill" wx:if="{{item.bill}}">
+      <view class="spread">
+        <text>{{item.bill.label}}</text>
+        <text wx:if="{{item.bill.amount}}" class="price">{{item.bill.amount}}</text>
+      </view>
+      <view wx:if="{{item.bill.refund}}" class="hint">{{item.bill.refund}}</view>
+      <view wx:if="{{item.bill.tip}}" class="hint">{{item.bill.tip}}</view>
+      <view class="row bill-actions" wx:if="{{item.bill.query || item.bill.pay}}">
+        <button wx:if="{{item.bill.query}}" class="link" data-id="{{item.id}}" data-action="query" loading="{{checking && paying === item.id}}" disabled="{{!!paying}}" bindtap="payment">查询结果</button>
+        <button wx:if="{{item.bill.pay}}" class="primary" data-id="{{item.id}}" data-action="pay" loading="{{!checking && paying === item.id}}" disabled="{{!!paying}}" bindtap="payment">{{item.bill.button}} {{item.bill.amount}}</button>
+      </view>
+    </view>
+    <view class="spread actions">
+      <button class="link" bindtap="history" data-index="{{index}}">{{item.expanded ? '收起记录' : '审核记录 ' + item.events.length}}<view class="chevron {{item.expanded ? 'up' : 'down'}}"></view></button>
+      <view class="row" wx:if="{{item.canReview}}">
+        <button class="secondary decline" bindtap="open" data-id="{{item.id}}" data-status="rejected">{{item.status === 'appealed' ? '复审不通过' : '不通过'}}</button>
+        <button class="primary" bindtap="open" data-id="{{item.id}}" data-status="approved">{{item.status === 'appealed' ? '复审通过' : '通过'}}</button>
+      </view>
+      <button class="primary" wx:if="{{item.canAppeal}}" bindtap="open" data-id="{{item.id}}" data-status="appealed">发起申诉</button>
+    </view>
+    <view wx:if="{{item.expanded}}" class="timeline">
+      <view class="event" wx:for="{{item.events}}" wx:for-item="event" wx:key="revision">
+        <view class="spread"><text class="event-label {{event.status}}">{{event.title}}</text><text class="hint">{{event.time}}</text></view>
+        <text class="event-note" wx:if="{{event.note}}">{{event.note}}</text>
+      </view>
+    </view>
+  </view>
+  <view wx:if="{{pages > 1}}" class="spread pager">
+    <button class="secondary" disabled="{{!page || fetching}}" data-step="-1" bindtap="move">上一页</button>
+    <text class="subtitle">{{page + 1}} / {{pages}}</text>
+    <button class="secondary" disabled="{{page + 1 >= pages || fetching}}" data-step="1" bindtap="move">下一页</button>
+  </view>
+  <view wx:if="{{!inbox && viewer}}" class="profile">
+    <view class="spread account-links">
+      <navigator class="link" wx:if="{{workshop}}" url="/pages/account/index">账号设置</navigator>
+      <button wx:else class="link" bindtap="connect">关联网页账号</button>
+      <button class="link" bindtap="signOut" disabled="{{authBusy || saving || signing || paying}}">退出登录</button>
+    </view>
+    <view class="spread"><text class="hint">{{viewer.local ? '本地模拟工坊 ID' : '我的工坊 ID'}}</text>
+      <button class="link" bindtap="copyId"><image class="icon" src="/assets/copy.png"/>复制 ID</button>
+    </view>
+    <text class="hint" user-select>{{viewer.userId}}</text>
+  </view>
+  </block>
+</view>
+<view wx:if="{{editor}}" class="shade" catchtouchmove="swallow">
+  <view class="sheet" aria-role="dialog">
+    <view class="spread"><view class="title">{{editor.title}}</view><button class="link" disabled="{{saving}}" bindtap="close">关闭</button></view>
+    <view class="sheet-meta">
+      <view class="name">{{editor.row.name}}</view>
+      <view class="hint">{{editor.row.number}} · {{editor.row.color}} · {{editor.row.speed}}%</view>
+      <scroll-view wx:if="{{editor.row.opinion}}" class="previous" scroll-y>{{editor.row.heading}}　{{editor.row.opinion}}</scroll-view>
+    </view>
+    <view wx:if="{{editor.quote}}" class="quote">
+      <view class="spread"><text class="label">打印费用（元）</text><text class="hint">必填 · 免费请填 0</text></view>
+      <input type="digit" value="{{editor.amount}}" disabled="{{saving || stale}}" placeholder="请输入金额，最多两位小数" bindinput="amount" aria-label="打印费用，单位为元"/>
+      <view class="hint" wx:if="{{editor.row.payMode === 'off'}}">在线收款未开通。免费填 0，收费请暂缓审核。</view>
+      <view class="hint" wx:if="{{editor.row.payMode === 'demo'}}">本地模拟，不会实际扣款。</view>
+    </view>
+    <view wx:if="{{editor.optional && (editor.row.source === 'web' || editor.row.source === 'mini')}}" class="hint">本次只登记需求，打印费用另行沟通。</view>
+    <view class="spread"><text class="label">{{editor.label}}</text>
+      <text class="hint">{{editor.optional ? '选填' : '必填'}} · {{editor.length}} / 500</text>
+    </view>
+    <textarea value="{{editor.note}}" placeholder="{{editor.placeholder}}" disabled="{{saving || stale}}" maxlength="-1" cursor-spacing="120" bindinput="input" aria-label="{{editor.label}}"/>
+    <view class="hint">{{editor.status === 'appealed' ? '请勿填写姓名、电话等个人信息。' : '意见将显示给申请人。通过后不会自动打印。'}}</view>
+    <view wx:if="{{editingError}}" class="error">{{editingError}}</view>
+    <view class="row dialog-actions">
+      <button class="secondary" bindtap="close" disabled="{{saving}}">{{stale ? '刷新记录' : '取消'}}</button>
+      <button wx:if="{{!stale}}" class="primary {{editor.status === 'rejected' ? 'reject' : ''}}" bindtap="confirm" disabled="{{saving}}" loading="{{saving}}">{{saving ? '提交中' : editor.confirm}}</button>
+    </view>
+  </view>
+</view>

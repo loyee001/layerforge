@@ -1,0 +1,22 @@
+<block wx:if="{{viewer && workshop}}">
+  <navigator class="workshop-user spread" url="/pages/account/index">
+    <view class="row"><text class="workshop-role">{{viewer.isOwner?'管理员':viewer.role==='child'?'子账号':'工坊账号'}}</text><text class="workshop-name">{{viewer.username}}</text></view>
+    <view class="row">账号设置<view class="chevron"></view></view>
+  </navigator>
+  <view class="workshop-tools spread" wx:if="{{viewer.isOwner}}">
+    <navigator url="/pages/team/index" class="row"><image class="icon" src="/assets/box-on.png"/>子账号管理<view class="chevron"></view></navigator>
+    <navigator url="/pages/inbox/index" class="row"><image class="icon" src="/assets/inbox.png"/>审核申请<view class="chevron"></view></navigator>
+  </view>
+</block>
+<view wx:if="{{viewer}}" class="growth-bar spread">
+  <view class="row growth-summary" bindtap="showGrowth" aria-role="button" aria-label="查看签到和成长值明细">
+    <view class="growth-mark"><image src="/assets/box-on.png"/></view>
+    <view>
+      <view class="growth-title">成长值 <text>{{growth ? growth.balance : '…'}}</text></view>
+      <view class="growth-note">{{growth ? (growth.free ? '还可免费申请 '+growth.free+' 次':'每次申请 5 点') : '查看签到详情'}}</view>
+    </view>
+    <view class="chevron"></view>
+  </view>
+  <button class="day-btn {{growth.checked ? 'done':''}}" bindtap="checkIn" disabled="{{authBusy || busy || signing || saving || paying}}" loading="{{signing}}">{{signing ? '签到中' : (growth ? (growth.checked ? '今日已签到':'签到 +'+growth.todayReward) : '每日签到')}}</button>
+</view>
+<view wx:if="{{memberError}}" class="error">{{memberError}}</view>
