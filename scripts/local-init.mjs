@@ -1,6 +1,6 @@
 // Local personal installation. No credential values are printed to the console.
 import { randomBytes, scryptSync } from "node:crypto";
-import { mkdirSync, writeFileSync, existsSync } from "node:fs";
+import { mkdirSync, writeFileSync, existsSync, appendFileSync, readFileSync, lstatSync } from "node:fs";
 const file=new URL("../server/.env.local",import.meta.url);
 if(!existsSync(file)) {
   const directory=new URL("../.local/",import.meta.url);
@@ -22,3 +22,17 @@ if(!existsSync(file)) {
   writeFileSync(file,values.join("\n"),{flag:"wx",mode:0o600});
   console.log("已生成独立版管理员，登录信息保存在 .local/initial-admin.txt 中。");
 } else console.log("沿用当前配置。");
+
+if(process.argv.includes("--sms-preview")) {
+  const directory=new URL("../server/data/sms-preview/",import.meta.url);
+  mkdirSync(directory,{recursive:true,mode:0o700});
+  const dir=lstatSync(directory);
+  if(!dir.isDirectory() || (dir.mode&0o077)) throw Error("请检查验证码收件箱的本机目录权限。");
+  const key=new URL("desktop.key",directory);
+  if(!existsSync(key)) writeFileSync(key,randomBytes(32),{flag:"wx",mode:0o600});
+  const local=readFileSync(file,"utf8");
+  if(!/^\s*LAYERFORGE_SMS_PREVIEW\s*=/m.test(local))
+    appendFileSync(file,"\n# WeChat Developer Tools on this Mac only.\nLAYERFORGE_SMS_PREVIEW=1\n");
+  else if(!/^\s*LAYERFORGE_SMS_PREVIEW\s*=\s*1\s*$/m.test(local))
+    console.log("本机配置已关闭验证码体验，保持原设置。");
+}
