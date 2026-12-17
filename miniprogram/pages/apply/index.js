@@ -1,12 +1,12 @@
 const api = require('../../lib/api')
 const member = require('../../lib/member')
-const { swatches, speeds, ticket } = require('../../lib/catalog')
+const { selection, toggle, materials, speeds, ticket } = require('../../lib/catalog')
 const app = getApp()
-const defaults = { agreed:false, name:'', length:0, speed:100, color:'薄荷绿', error:'' }
+const defaults = { agreed:false, name:'', length:0, speed:100, material:'PLA', ...selection([]), error:'' }
 
 Page({
   ...member.actions,
-  data:{ ...member.fields, ...defaults, swatches, speeds, busy:false, confirming:false },
+  data:{ ...member.fields, ...defaults, materials, speeds, busy:false, confirming:false },
   async onShow() {
     const reset = app.globalData.resetDraft
     const changes = {...(reset?defaults:{}),agreed:app.globalData.agreed}
@@ -15,7 +15,7 @@ Page({
       this.retry = null
     }
     if (app.globalData.previewColor) {
-      changes.color = app.globalData.previewColor
+      Object.assign(changes,selection(app.globalData.previewColor.split('、')),{error:''})
       app.globalData.previewColor = ''
     }
     this.setData(changes)
@@ -59,7 +59,7 @@ Page({
     return name
   },
   pickColor(e) {
-    if (this.canEdit()) this.setData({ color:e.currentTarget.dataset.name })
+    if (this.canEdit()) this.setData({ ...toggle(this.data.selected,e.currentTarget.dataset.name),error:'' })
   },
   preview() {
     if (!this.canEdit()) return
@@ -81,14 +81,15 @@ Page({
   },
   async submit() {
     if (!this.canEdit()) return
-    const { color, speed } = this.data
+    const { color, selected, material, speed } = this.data
     const name = this.data.name.trim()
     if (!name) return this.setData({ error:'请填写想打印的物品名称。' })
+    if (!selected.length) return this.setData({error:'请至少选择一种打印颜色。'})
     if (!this.data.viewer || !api.getViewer()) return this.signIn()
     if (this.data.signing || this.data.authBusy) return
     this.setData({ busy:true, error:'' })
     try {
-      const key = JSON.stringify([this.data.viewer.userId,name,color,speed])
+      const key = JSON.stringify([this.data.viewer.userId,name,material,color,speed])
       const current = await this.syncGrowth()
       if (!current) return
       const retry = this.retry && this.retry.key === key
@@ -107,7 +108,7 @@ Page({
         }))
         if (!ok) return
       }
-      const values = {name, color, speed, rulesAccepted:true, qualityConfirmed:speed > 100, growthCost}
+      const values = {name, material, colors:selected, speed, rulesAccepted:true, qualityConfirmed:speed > 100, growthCost}
       if (!retry) this.retry = {key, id:api.uuid(), cost:growthCost}
       const row = await api.request('/requests', { ...values, id:this.retry.id })
       const number = ticket(row.id)
@@ -117,8 +118,8 @@ Page({
       this.setData({ ...defaults })
       await this.syncGrowth()
       wx.showModal({
-        title:'申请已提交',
-        content:'申请编号 ' + number + '\n' + color + ' · ' + speed + '%\n'+(row.growthCost?'已扣除 5 点成长值。':'本次申请免成长值。')+'请在「我的申请」查看审核结果。',
+        title:this.data.viewer.smsPreview?'已保存测试申请':'申请已提交',
+        content:'申请编号 ' + number + '\n' + material + ' · ' + color + ' · ' + speed + '%\n'+(row.growthCost?'已扣除 5 点成长值。':'本次申请免成长值。')+(this.data.viewer.smsPreview?'本机测试申请不会交给工坊审核。':'请在「我的申请」查看审核结果。'),
         confirmText:'查看进度', cancelText:'继续申请', confirmColor:'#007f6b',
         success:res => {
           if (res.confirm) wx.switchTab({url:'/pages/mine/index'})

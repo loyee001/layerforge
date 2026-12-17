@@ -25,3 +25,12 @@ input { width: 460rpx; height: 80rpx; font-size: 30rpx; }
 .selected, .selected .speed-text { color:#007661; }
 .fee-note { margin-top: 29rpx; font-size:24rpx; }
 .submit { margin-top: 19rpx; min-height: 98rpx; }
+.material-heading {margin-top:30rpx;}
+.spool {width:33rpx;height:33rpx;border-radius:50%;border:4rpx solid #00816b;margin-right:16rpx;display:flex;align-items:center;justify-content:center;}
+.spool:after {content:'';border:3rpx solid #00816b;width:8rpx;height:8rpx;border-radius:50%;}
+.materials {margin-top:17rpx;}
+button.filament:not([size]) {width:23.3%;border-radius:17rpx;font-size:23rpx;font-weight:450;padding:12rpx 0;color:#728285;line-height:1.5;background:#f3f6f6;border:2rpx solid #e4eceb;margin:0;}
+button.filament[disabled] {opacity:1;}
+button.filament.available:not([size]) {color:#006955;background:#e9f9f2;border-color:#00856d;box-shadow:inset 0 0 0 1rpx #00856d;}
+.filament-name {font-weight:670;font-size:30rpx;}
+.multi-note {font-size:24rpx;color:#627875;font-weight:450;margin-left:14rpx;}
