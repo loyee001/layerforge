@@ -24,7 +24,8 @@ function software(ctx, points) {
         p[i + 1] = dy - a[1] * x - a[4] * y - a[7] * z;
         p[i + 2] = a[2] * x + a[5] * y + a[8] * z;
       }
-      const rgba = pixels.data;
+      const rgba = pixels.data, bands = color.length / 3;
+      const shades = new Float32Array(color.length);
       for (let i = 0; i < p.length; i += 9) {
         const x = p[i],
           y = p[i + 1],
@@ -51,9 +52,13 @@ function software(ctx, points) {
         const side = Math.max(0, 0.8 * nx + 0.56 * ny + 0.19 * nz);
         const light = 0.29 + 0.14 * ny + 0.67 * key + 0.21 * side;
         const glint = 0.26 * key ** 2.4 + 0.19 * side ** 4 + 0.09 * (1 - nz) ** 4;
-        const r = 255 * (color[0] * (0.24 + 0.76 * light) * (1 - glint) + glint);
-        const g = 255 * (color[1] * (0.34 + 0.66 * light) * (1 - glint) + glint);
-        const b = 255 * (color[2] * (0.4 + 0.6 * light) * (1 - glint) + glint);
+        for (let j=0; j<color.length; j+=3) {
+          shades[j]   = 255 * (color[j]   * (0.24 + 0.76 * light) * (1 - glint) + glint);
+          shades[j+1] = 255 * (color[j+1] * (0.34 + 0.66 * light) * (1 - glint) + glint);
+          shades[j+2] = 255 * (color[j+2] * (0.4 + 0.6 * light) * (1 - glint) + glint);
+        }
+        // Classify in model space, so the sample stays painted while orbiting.
+        const z0 = points[i+2], zu = points[i+5]-z0, zv = points[i+8]-z0;
         for (let py = top; py <= bottom; ++py) {
           for (let px = left; px <= right; ++px) {
             const u = ((px - x) * vy - (py - y) * vx) / det;
@@ -63,9 +68,10 @@ function software(ctx, points) {
               index = py * width + px;
             if (value <= depth[index]) continue;
             depth[index] = value;
-            rgba[index * 4] = r;
-            rgba[index * 4 + 1] = g;
-            rgba[index * 4 + 2] = b;
+            const layer = bands===1 ? 0 : Math.max(0, Math.min(bands-1,Math.floor((z0+u*zu+v*zv+0.5)*bands))) * 3;
+            rgba[index * 4] = shades[layer];
+            rgba[index * 4 + 1] = shades[layer+1];
+            rgba[index * 4 + 2] = shades[layer+2];
             rgba[index * 4 + 3] = 255;
           }
         }
@@ -106,7 +112,7 @@ function fit(points) {
 }
 
 function tint(value) {
-  let hex = /^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(value) ? value.slice(1) : '54c9ae';
+  let hex = /^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(value) ? value.slice(1) : 'ffffff';
   if (hex.length === 3) hex = [...hex].map(c => c + c).join('');
   return [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
 }

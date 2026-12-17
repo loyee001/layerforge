@@ -1,7 +1,7 @@
 const api = require('./api')
 const member = require('./member')
 const { bill, parseAmount, payOrCheck } = require('./payments')
-const { colors, ticket } = require('./catalog')
+const { samples, ticket } = require('./catalog')
 
 const labels = { all:'全部', pending:'待审核', appealed:'申诉待复审', approved:'已通过', rejected:'未通过' }
 const descriptions = {pending:'申请已送达，等待负责人审核。', appealed:'申诉已送达，等待负责人复审。'}
@@ -27,7 +27,7 @@ function describe(row, inbox, expanded) {
   return {
     ...row, events, expanded, bill:bill(row, inbox),
     sourceName:row.source === 'dev' ? '本地模拟' : row.source === 'wechat' || row.source === 'mini' ? '微信小程序' : '网页', number:ticket(row.id), when:date(row.createdAt),
-    hex:colors[row.color], badge:labels[row.status], hint:descriptions[row.status] || '',
+    samples:samples(row), color:samples(row).map(t=>t.name).join('、'), badge:labels[row.status], hint:descriptions[row.status] || '',
     opinion:last ? last.note : '', heading:noteLabels[row.status] || '',
     verb:row.status === 'appealed' ? '复审' : '审核',
     canReview:inbox && (row.status === 'pending' || row.status === 'appealed'),

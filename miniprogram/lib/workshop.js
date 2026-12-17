@@ -1,4 +1,4 @@
-const { apiBase } = require('../config')
+const { apiBase, smsPreview } = require('../config')
 
 // Account credentials only cross the configured HTTPS endpoint or the local
 // developer-tools loopback. Never put a token in URLs, page data or storage.
@@ -21,7 +21,7 @@ module.exports = function workshop(uuid) {
         header['X-LayerForge-Session'] = session.token
       }
       wx.request({
-        url:apiBase+path, header, timeout:16000, method:data?'POST':'GET', ...(data ? {data} : {}),
+        url:apiBase+(session && session.smsPreview ? '/phone':'')+path, header, timeout:16000, method:data?'POST':'GET', ...(data ? {data} : {}),
         success(res) {
           const body=res.data
           if (res.statusCode>=200 && res.statusCode<300 && body && typeof body==='object') return resolve(body)
@@ -36,7 +36,8 @@ module.exports = function workshop(uuid) {
   function getViewer() {
     if (!active) return null
     const {userId,username,role,hasRecovery,isOwner}=active
-    return {userId,username,role,hasRecovery,isOwner:role==='admin' && isOwner===true,local:false}
+    return {userId,username,role,hasRecovery,isOwner:role==='admin' && isOwner===true,local:!!active.smsPreview,
+      ...(active.smsPreview ? {smsPreview:true} : {})}
   }
   function clear() {
     generation++
@@ -55,6 +56,20 @@ module.exports = function workshop(uuid) {
     const epoch=generation
     const result=await send('/account',input)
     if (epoch!==generation) throw expired()
+    return install(result)
+  }
+  function supportsPhone() {
+    if (!smsPreview || !/^http:\/\/127\.0\.0\.1:\d+\/api\/mini$/.test(apiBase)) return false
+    const info=wx.getDeviceInfo ? wx.getDeviceInfo() : wx.getSystemInfoSync()
+    return info.platform==='devtools'
+  }
+  async function phone(input,stillActive) {
+    if (!supportsPhone() || active) throw new Error('请先退出账号，并在微信开发者工具中体验。')
+    const epoch=generation
+    const result=await send('/phone',input)
+    if (epoch!==generation || !stillActive()) throw expired()
+    if (input.action!=='verify') return result
+    if (!result.smsPreview || result.role!=='member' || result.isOwner) throw new Error('登录信息无效，请重试。')
     return install(result)
   }
   async function request(path,data) {
@@ -93,5 +108,5 @@ module.exports = function workshop(uuid) {
       catch(error) { if (error.status!==401) throw new Error('已退出本机。网络异常，请在其他设备上修改密码以退出所有登录。') }
     }
   }
-  return { uuid,request,getViewer,refreshViewer,login,restore:async()=>getViewer(),logout,changePassword,recovery }
+  return { uuid,request,getViewer,refreshViewer,login,restore:async()=>getViewer(),logout,changePassword,recovery,supportsPhone,phone }
 }
