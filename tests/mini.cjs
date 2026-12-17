@@ -148,13 +148,18 @@ async function workflow() {
   }
   const form = page('apply')
   await form.onShow()
-  form.pickColor(tap({name:'雪白'}))
+  form.pickColor(tap({name:'白色'}))
   await form.submit()
   assert.equal(sent.length,0)
-  assert.equal(form.data.color,'薄荷绿')
+  assert.equal(form.data.color,'')
   form.toggleAgreement()
   form.editName(input('小熊笔筒'))
   form.pickColor(tap({name:'天空蓝'}))
+  assert.deepEqual(form.data.selected,[])
+  await form.submit()
+  assert.match(form.data.error,/至少选择一种/)
+  for(const name of ['黄色','黑色','白色','白色']) form.pickColor(tap({name}))
+  assert.deepEqual(form.data.selected,['黑色','黄色'])
   for (const speed of [66,100]) form.pickSpeed(tap({speed}))
   assert.equal(modal.length,0)
   for (const speed of [124,166]) {
@@ -176,7 +181,7 @@ async function workflow() {
   await form.submit()
   assert.equal(row.id,id)
   assert.equal(row.speed,166)
-  assert.equal(row.color,'天空蓝')
+  assert.equal(row.material,'PLA');assert.deepEqual(row.colors,['黑色','黄色'])
   assert(row.qualityConfirmed && row.rulesAccepted)
   assert.equal(form.data.agreed,false)
   assert.equal(loginCalls,0)
@@ -321,7 +326,7 @@ async function integration() {
     assert.equal(form.data.growth.free,3)
     form.onHide()
     form.toggleAgreement()
-    form.editName(input('圆形笔筒'))
+    form.editName(input('圆形笔筒'));form.pickColor(tap({name:'白色'}))
     form.pickSpeed(tap({speed:166}))
     await form.submit()
     assert(!form.data.error,form.data.error)
@@ -415,15 +420,15 @@ async function integration() {
     linking.onHide()
     await form.onShow()
     form.onHide()
-    for (const name of ['彩色花盆','橙色笔筒']){
+    for (const name of ['彩色花盆','圆角笔筒']){
       form.toggleAgreement()
-      form.editName(input(name))
+      form.editName(input(name));form.pickColor(tap({name:'白色'}))
       await form.submit()
       assert.equal(form.data.error,'')
     }
     assert.equal(form.data.growth.free,0)
     form.toggleAgreement()
-    form.editName(input('积木收纳盒'))
+    form.editName(input('积木收纳盒'));form.pickColor(tap({name:'白色'}))
     let url=''
     wx.navigateTo=opts=>{url=opts.url}
     await form.submit()
