@@ -2,5 +2,6 @@
 module.exports = {
   apiBase: 'http://127.0.0.1:4317/api/mini',
   workshop: true,
+  smsPreview: true,
   devSession: false
 }

@@ -29,11 +29,13 @@ button[disabled] { opacity: .6; }
 .ticked { background: #008970; border-color: #008970; }
 .ticked:before, .is-active .sample:after { content:""; width: 15rpx; height: 8rpx; border-bottom: 4rpx solid #fff; border-left: 4rpx solid #fff; transform: translateY(-2rpx) rotate(-45deg); }
 .tones { display: flex; margin: 10rpx -6rpx 0; flex-wrap: wrap; }
-.swatch { width: 20%; padding: 16rpx 0; font-size: 25rpx; color: #40595e; display: flex; flex-direction: column; align-items: center; }
+.tones {margin:18rpx 0 8rpx;justify-content:space-between;}
+.swatch {width:31.5%;min-height:94rpx;justify-content:center;border:2rpx solid #d9e7e3;border-radius:20rpx;font-size:28rpx;color:#344d50;display:flex;align-items:center;}
+.swatch.is-active {border-color:#00856d;background:#ecfaf5;box-shadow:inset 0 0 0 1rpx #00856d;}
 .swatch.is-active { font-weight: 600; color: #007561; }
-.sample { margin-bottom: 10rpx; display: flex; align-items: center; justify-content: center; width: 64rpx; height: 64rpx; border-radius: 50%; box-shadow: inset 0 0 0 2rpx rgba(28,66,74,.12); }
-.is-active .sample { box-shadow: 0 0 0 5rpx #fff, 0 0 0 9rpx #008770, inset 0 0 0 2rpx rgba(30,60,62,.1); }
-.is-active .sample:after { width: 24rpx; height: 13rpx; border-width: 5rpx; }
+.sample { margin-right: 14rpx; display: flex; align-items: center; justify-content: center; width: 45rpx; height: 45rpx; border-radius: 50%; box-shadow: inset 0 0 0 2rpx rgba(28,66,74,.12); }
+.is-active .sample { box-shadow: inset 0 0 0 2rpx rgba(30,60,62,.1); }
+.is-active .sample:after { width: 19rpx; height: 10rpx; border-width: 4rpx; }
 .is-active .white:after { border-color: #365856; }
 .chevron { display: inline-block; width: 13rpx; height: 13rpx; border: solid currentColor; border-width: 3rpx 3rpx 0 0; transform: rotate(45deg); margin: 0 7rpx 0 12rpx; }
 .muted { opacity: .68; }
@@ -67,3 +69,5 @@ button.day-btn.done:not([type]) {background:#e1f4eb;color:#15705d;}
 .workshop-tools navigator+ navigator {background:#007c68;color:white;border-color:#007c68;}
 .workshop-tools navigator+ navigator image {filter:brightness(0) invert(1);}
 .workshop-tools .chevron {margin-left:20rpx;}
+.trial-member {font-size:25rpx;color:#516765;display:flex;align-items:center;padding:12rpx 0 20rpx;}
+.trial-member text {font-size:23rpx;color:#126553;font-weight:600;background:#d9f2e9;border-radius:12rpx;padding:6rpx 13rpx;margin-right:14rpx;}
