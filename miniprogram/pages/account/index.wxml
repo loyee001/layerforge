@@ -1,0 +1,53 @@
+<view class="shell">
+  <view class="account-hero">
+    <view class="brand">LayerForge</view>
+    <view class="account-title">{{viewer ? '账号设置' : mode==='reset' ? '找回密码' : '欢迎来到造物工坊'}}</view>
+    <view class="member-name" wx:if="{{viewer}}">{{viewer.isOwner?'管理员':viewer.role==='child'?'子账号':'工坊账号'}} · {{viewer.username}}</view>
+    <image class="machine" src="/assets/printer.png" mode="aspectFit" aria-hidden="true"/>
+  </view>
+  <view class="panel access">
+    <view class="segments row" wx:if="{{mode!=='reset'}}">
+      <button class="segment {{mode==='login'||mode==='password'?'selected':''}}" data-mode="{{viewer?'password':'login'}}" bindtap="choose">{{viewer?'修改密码':'登录'}}</button>
+      <button class="segment {{mode==='register'||mode==='recovery'?'selected':''}}" data-mode="{{viewer?'recovery':'register'}}" bindtap="choose">{{viewer?'找回码':'注册'}}</button>
+    </view>
+    <view class="subtitle guide">{{help}}</view>
+    <view wx:if="{{code}}" class="safe-code">
+      <view class="field-title">请单独保存这组找回码</view>
+      <text user-select>{{code}}</text>
+      <view class="hint">长按复制。离开此页面后将隐藏，请勿转发。</view>
+    </view>
+    <block wx:else><form wx:for="{{[mode]}}" wx:key="*this" bindsubmit="submit">
+      <block wx:if="{{!viewer}}">
+        <view class="field-title">用户名</view>
+        <input class="field" name="username" aria-label="用户名" maxlength="48" placeholder="{{mode==='register'?'2～24 个字，可用中文或英文':'请输入工坊账号'}}" disabled="{{busy}}" confirm-type="next"/>
+      </block>
+      <block wx:if="{{mode==='reset'}}">
+        <view class="field-title">找回码</view>
+        <input class="field" name="recovery" aria-label="找回码" maxlength="64" placeholder="输入之前保存的找回码" disabled="{{busy}}" confirm-type="next"/>
+      </block>
+      <block wx:if="{{viewer}}">
+        <view class="field-title">当前密码</view>
+        <input class="field" name="current" password aria-label="当前密码" maxlength="256" placeholder="请输入当前密码" disabled="{{busy}}" confirm-type="next"/>
+      </block>
+      <block wx:if="{{mode!=='recovery'}}">
+        <view class="field-title">{{mode==='password'||mode==='reset'?'新密码':'密码'}}</view>
+        <view class="field row">
+          <input name="password" password="{{!visible}}" maxlength="256" aria-label="密码" placeholder="{{mode==='login'?'请输入密码':'至少 8 个字符'}}" disabled="{{busy}}" confirm-type="{{mode==='login'?'done':'next'}}"/>
+          <button class="link" bindtap="reveal" aria-label="{{visible?'隐藏密码':'显示密码'}}">{{visible?'隐藏':'显示'}}</button>
+        </view>
+        <block wx:if="{{mode!=='login'}}">
+          <view class="field-title">确认密码</view>
+          <input class="field" name="confirmation" password maxlength="256" aria-label="确认密码" placeholder="再输入一次密码" disabled="{{busy}}"/>
+        </block>
+      </block>
+      <view class="error" wx:if="{{error}}">{{error}}</view>
+      <button class="primary submit" form-type="submit" disabled="{{busy}}" loading="{{busy}}">{{busy?'请稍候…':mode==='reset'?'重设密码并登录':mode==='register'?'注册并登录':title}}</button>
+    </form></block>
+    <view wx:if="{{!viewer}}" class="spread lower">
+      <button class="link" data-mode="{{mode==='login'?'register':'login'}}" bindtap="choose">{{mode==='login'?'创建新账号':'返回登录'}}</button>
+      <button wx:if="{{mode==='login'}}" class="link" data-mode="reset" bindtap="choose">忘记密码？</button>
+    </view>
+  </view>
+  <view class="hint privacy" wx:if="{{mode==='reset'}}">子账号没有找回码时，可联系管理员重置密码。</view>
+  <view class="hint privacy" wx:elif="{{!viewer}}">首次使用可直接注册。已有子账号请直接登录。</view>
+</view>

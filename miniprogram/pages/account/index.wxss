@@ -1,0 +1,20 @@
+.account-hero {position:relative;padding:40rpx 0 42rpx 12rpx;min-height:215rpx;}
+.brand {color:#007c66;letter-spacing:1rpx;font-size:29rpx;font-weight:740;}
+.account-title {font-size:46rpx;font-weight:750;letter-spacing:1rpx;margin-top:6rpx;}
+.member-name {font-size:25rpx;color:#4b6c64;max-width:393rpx;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.machine {position:absolute;top:1rpx;right:0;width:260rpx;height:190rpx;}
+.access {padding:35rpx 36rpx;}
+.segments {border-radius:22rpx;padding:7rpx;background:#f0f5f4;}
+button.segment:not([size]) {width:50%;padding:16rpx 4rpx;color:#597373;line-height:1.5;font-weight:670;font-size:30rpx;background:transparent;border-radius:16rpx;}
+button.segment.selected:not([type]) {background:#fff;color:#007660;box-shadow:0 3rpx 14rpx rgba(11,72,56,.09);}
+.guide {margin:26rpx 0;color:#536d6a;font-size:26rpx;}
+.field-title {font-size:28rpx;font-weight:620;color:#21403e;margin:24rpx 0 12rpx;}
+.field {width:100%;height:92rpx;border-radius:19rpx;border:2rpx solid #d8e5e1;font-size:30rpx;background:#fbfdfc;padding:0 23rpx;box-sizing:border-box;}
+.field input {flex:1;min-width:0;height:84rpx;}
+.field button.link {padding-left:20rpx;flex:none;}
+.access button.primary.submit:not([size]) {margin-top:38rpx;width:100%;}
+.lower {margin:14rpx 0 -8rpx;}
+.privacy {text-align:center;margin:28rpx 8rpx;}
+.safe-code {background:#ecf8f3;padding:24rpx;border-radius:22rpx;}
+.safe-code .field-title {margin-top:0;}
+.safe-code text {display:block;color:#036b5c;font-weight:650;font-family:monospace;font-size:35rpx;word-break:break-all;padding:12rpx 0 20rpx;}
