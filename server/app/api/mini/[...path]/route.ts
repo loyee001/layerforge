@@ -4,6 +4,7 @@ import { growth } from "@/lib/growth";
 import { handle, readJSON, checkKeys, HttpError, reply, type Input } from "@/lib/http";
 import { list, submit, decide } from "@/lib/requests";
 import { team, provisionAdmin } from "@/lib/team";
+import { inPhonePreview,phoneLogin } from "@/lib/phone-preview";
 
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -44,17 +45,7 @@ async function sync(origin:string,path:string,request:Request,data?:Input) {
   }
 }
 
-async function route(request:Request,{params}:Context) {
-  return handle(async()=>{
-    checkNative(request);
-    const path=(await params).path.join("/");
-    if(!routes.has(path)||(path==="requests/actions"&&request.method!=="POST"))
-      throw new HttpError(404,"找不到这个功能。");
-    const data=request.method==="POST"?await readJSON(request):undefined;
-    if(path==="account"&&data&& !["login","register","reset","logout","recovery","password"].includes(String(data.action)))
-      throw new HttpError(400,"不支持的账号操作。");
-    const origin=process.env.LAYERFORGE_SYNC_ORIGIN?.trim();
-    if(origin) return sync(origin,path,request,data);
+function local(request:Request,path:string,data?:Input) {
     if(path==="account") {
       if(!data) { authenticate(request,true); return currentMember(request); }
       if(data.action==="logout") { checkKeys(data,["action"]);return memberSignout(request); }
@@ -73,6 +64,36 @@ async function route(request:Request,{params}:Context) {
       return submit(identity,data);
     }
     return reply(list(identity,new URL(request.url).searchParams));
+}
+
+async function route(request:Request,{params}:Context) {
+  return handle(async()=>{
+    checkNative(request);
+    const parts=(await params).path;
+    if(parts.some(segment=>!/^[-a-z]+$/.test(segment))) throw new HttpError(404,"找不到这个功能。");
+    const preview=parts[0]==="phone";
+    const path=(preview?parts.slice(1):parts).join("/");
+    if((!routes.has(path)&&!(preview&&!path&&request.method==="POST"))||
+       (path==="requests/actions"&&request.method!=="POST")) throw new HttpError(404,"找不到这个功能。");
+    const data=request.method==="POST"?await readJSON(request):undefined;
+    if(preview) {
+      return inPhonePreview(request,()=>{
+        if(!path && data) {
+          if(request.headers.has("x-layerforge-session")||request.headers.has("x-dayin-account"))
+            throw new HttpError(400,"请先退出当前账号。");
+          return phoneLogin(request,data);
+        }
+        if(path==="team" || path==="requests/actions" || (path==="account"&&data&&data.action!=="logout") ||
+          new URL(request.url).searchParams.has("inbox"))
+          throw new HttpError(403,"本机体验账号仅可签到、提交和查看自己的测试申请。");
+        return local(request,path,data);
+      });
+    }
+    if(path==="account"&&data&& !["login","register","reset","logout","recovery","password"].includes(String(data.action)))
+      throw new HttpError(400,"不支持的账号操作。");
+    const origin=process.env.LAYERFORGE_SYNC_ORIGIN?.trim();
+    if(origin) return sync(origin,path,request,data);
+    return local(request,path,data);
   });
 }
 
