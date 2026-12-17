@@ -1,0 +1,15 @@
+<view class="shell">
+  <view class="panel">
+    <view class="spread">
+      <view class="chapter">{{rule.chapter}}</view>
+      <view class="hint">第 {{rule.num}} 条 / 共 {{total}} 条</view>
+    </view>
+    <view class="title">{{rule.name}}</view>
+    <view class="description">{{rule.text}}</view>
+    <view class="spread pager">
+      <button class="secondary" data-step="-1" disabled="{{rule.num === 1}}" bindtap="move">上一条</button>
+      <button class="secondary" data-step="1" disabled="{{rule.num === total}}" bindtap="move">下一条</button>
+    </view>
+  </view>
+  <button class="link middle" bindtap="directory"><image class="icon" src="/assets/book-on.png"/>规则目录</button>
+</view>

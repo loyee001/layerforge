@@ -1,0 +1,6 @@
+.panel { margin: 28rpx 0; padding: 42rpx; }
+.chapter { color: #007763; font-size: 27rpx; font-weight: 600; }
+.title { font-size: 42rpx; font-weight: 680; margin: 34rpx 0 16rpx; }
+.description { font-size: 33rpx; line-height: 1.9; color: #385457; min-height: 274rpx; }
+.pager { margin-top: 38rpx; }
+.secondary { width: 47%; }
