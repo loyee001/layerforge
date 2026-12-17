@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { BookOpen, CircleCheck, Check, Gauge, Palette, Send, TriangleAlert, X, Box, UserRound, PackageOpen, CalendarCheck2 } from "lucide-react";
-import { colors, speeds, type PrintRequest } from "./catalog";
+import { BookOpen, CircleCheck, Check, Gauge, Disc3, Palette, Send, TriangleAlert, X, Box, UserRound, PackageOpen, CalendarCheck2 } from "lucide-react";
+import { colors, speeds, swatches, materials, type Color, type PrintRequest } from "./catalog";
 import { memberFetch, useMember, useGrowth, type Member } from "./web-session";
 import { Profile, Sheet, SignIn } from "./member";
 import { GrowthBar, GrowthSheet } from "./growth";
@@ -11,10 +11,8 @@ import { Preview } from "./preview";
 import Artwork, { Dial } from "./art";
 import Rules from "./rules";
 
-type Color = keyof typeof colors;
 type Speed = typeof speeds[number];
 const speedNames = ["慢速","标准","快速","极速"];
-const swatches = Object.keys(colors) as Color[];
 const isRules = (hash:string) => /^#(rules|rule-([1-9]\d?|100))$/.test(hash);
 
 export default function Studio({inbox=false,loginPage=false}: {inbox?:boolean;loginPage?:boolean}) {
@@ -31,7 +29,7 @@ export default function Studio({inbox=false,loginPage=false}: {inbox?:boolean;lo
   const [rules, setRules] = useState(false);
   const [accepted, setAccepted] = useState(false);
   const [name, setName] = useState("");
-  const [color, setColor] = useState<Color>("薄荷绿");
+  const [selected, setSelected] = useState<Color[]>([]);
   const [speed, setSpeed] = useState<Speed>(100);
   const [pending, setPending] = useState<Speed | null>(null);
   const [message, setMessage] = useState("");
@@ -46,7 +44,7 @@ export default function Studio({inbox=false,loginPage=false}: {inbox?:boolean;lo
   useEffect(()=>{
     if (user===undefined) return;
     if (lastUser.current && lastUser.current!==id) {
-      setName("");setAccepted(false);setSpeed(100);setColor("薄荷绿");setReceipt(null);
+      setName("");setAccepted(false);setSpeed(100);setSelected([]);setReceipt(null);
       setPending(null);setMessage("");setPopup("");setAward(0);
       retry.current={key:"",id:""};
       warning.current?.close();
@@ -113,6 +111,11 @@ export default function Studio({inbox=false,loginPage=false}: {inbox?:boolean;lo
       setMessage("请填写你想打印的物品名称。");
       return;
     }
+    if (!selected.length) {
+      setMessage("请至少选择一种打印颜色。");
+      document.querySelector<HTMLInputElement>(".swatch input")?.focus();
+      return;
+    }
     if(!user)return login("draft");
     if (!growth) return daily();
     if (growth.cost) {
@@ -123,10 +126,10 @@ export default function Studio({inbox=false,loginPage=false}: {inbox?:boolean;lo
     await sendRequest(0);
   }
   async function sendRequest(growthCost:number){
-    if(!id || !accepted || !name.trim() || busy)return;
+    if(!id || !accepted || !name.trim() || !selected.length || busy)return;
     setPopup("");
-    const body = { name:name.trim(), color, speed, rulesAccepted:accepted, qualityConfirmed:speed > 100,growthCost };
-    const key = JSON.stringify([id,name.trim(),color,speed]);
+    const body = { name:name.trim(), material:"PLA", colors:selected, speed, rulesAccepted:accepted, qualityConfirmed:speed > 100,growthCost };
+    const key = JSON.stringify([id,name.trim(),"PLA",selected,speed]);
     setBusy(true);
     setMessage("");
     try {
@@ -143,7 +146,7 @@ export default function Studio({inbox=false,loginPage=false}: {inbox?:boolean;lo
       setReceipt(record);
       retry.current = {key:"",id:""};
       setName("");
-      setColor("薄荷绿");
+      setSelected([]);
       setSpeed(100);
       setAccepted(false);
       success.current?.showModal();
@@ -199,11 +202,23 @@ export default function Studio({inbox=false,loginPage=false}: {inbox?:boolean;lo
                 </div>
               </div>
               <fieldset>
-                <legend><span className="field-title"><Palette/>打印颜色</span></legend>
+                <legend><span className="field-title"><Disc3/>打印耗材</span></legend>
+                <div className="material-options">
+                  {materials.map(m=><label key={m} className={m==="PLA"?"available":""}>
+                    <input type="radio" name="material" value={m} readOnly checked={m==="PLA"} disabled={m!=="PLA"}/>
+                    <b>{m}</b><small>{m==="PLA"?"已选择":"暂未开放"}</small>
+                  </label>)}
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend><span className="field-title"><Palette/>打印颜色<small className="multi-hint">可多选</small></span></legend>
                 <div className="swatches">
-                  {swatches.map(c => <label key={c} className={"swatch"+(color===c ? " chosen":"")}>
-                    <input type="radio" name="color" value={c} checked={c===color} onChange={()=>setColor(c)}/>
-                    <span className="chip" style={{background:colors[c]}}>{color === c ? <Check size={20} strokeWidth={3} color={c==="雪白"?"#597475":"white"}/> : null}</span>
+                  {swatches.map(c => <label key={c} className={"swatch"+(selected.includes(c) ? " chosen":"")}>
+                    <input type="checkbox" name="color" value={c} checked={selected.includes(c)} onChange={()=>{
+                      setSelected(prev=>swatches.filter(item=>item===c?!prev.includes(item):prev.includes(item)));
+                      setMessage("");
+                    }}/>
+                    <span className="chip" style={{background:colors[c]}}>{selected.includes(c) ? <Check size={18} strokeWidth={3} color={c==="黑色"?"white":"#243831"}/> : null}</span>
                     <span>{c}</span>
                   </label>)}
                 </div>
@@ -228,7 +243,7 @@ export default function Studio({inbox=false,loginPage=false}: {inbox?:boolean;lo
               </div>
             </fieldset>
           </form>
-          <Preview name={name.trim()} color={color} speed={speed}/>
+          <Preview name={name.trim()} selected={selected} speed={speed}/>
         </div>
       </> : inbox ? <Records inbox/> : id ? <>
         <div className="mine-growth"><GrowthBar rewards={rewards} loggedIn open={daily}/></div>
@@ -261,7 +276,7 @@ export default function Studio({inbox=false,loginPage=false}: {inbox?:boolean;lo
       <div className="success-icon"><CircleCheck size={32}/></div>
       <h2 id="submitted">申请已提交</h2>
       {receipt && <>
-        <p>{receipt.name} · {receipt.color} · {receipt.speed}%</p>
+        <p>{receipt.name} · {receipt.material} · {receipt.color} · {receipt.speed}%</p>
         <strong>申请编号　{ticket(receipt)}</strong>
         <p>{receipt.growthCost?"已扣除 5 点成长值。":"本次申请免成长值。"}登录同一账号，在「我的申请」里查看审核结果或发起申诉。</p>
       </>}

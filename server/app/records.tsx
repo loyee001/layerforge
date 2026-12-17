@@ -3,7 +3,7 @@ import {
   Check, CircleCheck, Clock3, CircleX, Gauge, History, Inbox, LogOut, MessageSquareText,
   PackageOpen, Plus, RefreshCw, Send, X,
 } from "lucide-react";
-import { colors, type PrintRequest } from "./catalog";
+import { displayHex, type PrintRequest } from "./catalog";
 import {
   maxNoteLength, pageSize, statusText, type Decision, type QueueFilter, type RequestList,
   type ReviewedRequest, type ReviewStatus,
@@ -43,7 +43,8 @@ function Status({status}: {status:ReviewStatus}) {
 
 function Specifications({row}: {row:PrintRequest}) {
   return <div className="specs">
-    <span><i className="dot" style={{background:colors[row.color as keyof typeof colors]}}/>{row.color}</span>
+    {row.material && <span className="record-material">{row.material}</span>}
+    <span className="record-tones">{(row.colors||row.color.split("、")).map(c=><i key={c} className="dot" style={{background:displayHex(c)}}/>)}<span>{row.color}</span></span>
     <span><Gauge size={17} aria-label="打印速度"/>{row.speed}%</span>
   </div>;
 }

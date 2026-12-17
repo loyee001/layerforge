@@ -32,8 +32,8 @@ const mounts = new WeakMap();
 
 /**
  * @param {HTMLElement} container
- * @param {string} colorHex
- * @returns {Promise<{setColor: (hex: string) => void, reset: () => void, dispose: () => void}>}
+ * @param {string|string[]} colorHex
+ * @returns {Promise<{setColor: (hex: string|string[]) => void, reset: () => void, dispose: () => void}>}
  */
 export async function mountBunny(container, colorHex) {
   // Only the latest effect owns a canvas. A stale Strict Mode cleanup must
@@ -73,7 +73,9 @@ in vec3 position;
 uniform mat3 view;
 uniform vec2 scale, shift;
 out vec3 p;
+out float layerZ;
 void main() {
+  layerZ = position.z + .5;
   p = view * position;
   gl_Position = vec4((p.xy - shift) * scale, -p.z * .5, 1.);
 }`;
@@ -81,7 +83,9 @@ void main() {
 const fragment = `#version 300 es
 precision highp float;
 in vec3 p;
-uniform vec3 tint;
+in float layerZ;
+uniform vec3 bands[3];
+uniform int count;
 out vec4 result;
 void main() {
   // Face normals from the geometry, independent of STL winding / stored normals.
@@ -90,6 +94,7 @@ void main() {
   float side = max(0., dot(n,vec3(.80, .56, .19)));
   float light = .29 + .14*n.y + .67*key + .21*side;
   float glint = .26*pow(key, 2.4) + .19*pow(side, 4.) + .09*pow(1.-n.z, 4.);
+  vec3 tint = bands[clamp(int(layerZ*float(count)),0,count-1)];
   vec3 base = mix(tint * vec3(.24,.34,.40), tint, light);
   result = vec4(base + (1.-base)*glint, 1.);
 }`;
@@ -122,7 +127,7 @@ function hardware(gl, points) {
   const view = uniform('view'),
     scale = uniform('scale'),
     shift = uniform('shift'),
-    tint = uniform('tint');
+    tint = uniform('bands[0]'), count = uniform('count');
   return {
     draw({ width, height, axes, zoom, center, color }) {
       gl.viewport(0, 0, width, height);
@@ -130,6 +135,7 @@ function hardware(gl, points) {
       gl.uniformMatrix3fv(view, false, axes);
       gl.uniform2f(scale, (zoom * 2) / width, (zoom * 2) / height);
       gl.uniform2fv(shift, center);
+      gl.uniform1i(count, color.length / 3);
       gl.uniform3fv(tint, color);
       gl.drawArrays(gl.TRIANGLES, 0, points.length / 3);
     },
@@ -166,7 +172,8 @@ function software(ctx, points) {
         p[i + 1] = dy - a[1] * x - a[4] * y - a[7] * z;
         p[i + 2] = a[2] * x + a[5] * y + a[8] * z;
       }
-      const rgba = pixels.data;
+      const rgba = pixels.data, bands = color.length / 3;
+      const shades = new Float32Array(color.length);
       for (let i = 0; i < p.length; i += 9) {
         const x = p[i],
           y = p[i + 1],
@@ -193,9 +200,13 @@ function software(ctx, points) {
         const side = Math.max(0, 0.8 * nx + 0.56 * ny + 0.19 * nz);
         const light = 0.29 + 0.14 * ny + 0.67 * key + 0.21 * side;
         const glint = 0.26 * key ** 2.4 + 0.19 * side ** 4 + 0.09 * (1 - nz) ** 4;
-        const r = 255 * (color[0] * (0.24 + 0.76 * light) * (1 - glint) + glint);
-        const g = 255 * (color[1] * (0.34 + 0.66 * light) * (1 - glint) + glint);
-        const b = 255 * (color[2] * (0.4 + 0.6 * light) * (1 - glint) + glint);
+        for (let j=0; j<color.length; j+=3) {
+          shades[j]   = 255 * (color[j]   * (0.24 + 0.76 * light) * (1 - glint) + glint);
+          shades[j+1] = 255 * (color[j+1] * (0.34 + 0.66 * light) * (1 - glint) + glint);
+          shades[j+2] = 255 * (color[j+2] * (0.4 + 0.6 * light) * (1 - glint) + glint);
+        }
+        // Classify in model space, so the sample stays painted while orbiting.
+        const z0 = points[i+2], zu = points[i+5]-z0, zv = points[i+8]-z0;
         for (let py = top; py <= bottom; ++py) {
           for (let px = left; px <= right; ++px) {
             const u = ((px - x) * vy - (py - y) * vx) / det;
@@ -205,9 +216,10 @@ function software(ctx, points) {
               index = py * width + px;
             if (value <= depth[index]) continue;
             depth[index] = value;
-            rgba[index * 4] = r;
-            rgba[index * 4 + 1] = g;
-            rgba[index * 4 + 2] = b;
+            const layer = bands===1 ? 0 : Math.max(0, Math.min(bands-1,Math.floor((z0+u*zu+v*zv+0.5)*bands))) * 3;
+            rgba[index * 4] = shades[layer];
+            rgba[index * 4 + 1] = shades[layer+1];
+            rgba[index * 4 + 2] = shades[layer+2];
             rgba[index * 4 + 3] = 255;
           }
         }
@@ -247,8 +259,13 @@ function fit(points) {
   return { width: right - left, height: high - low, center: [(left + right) / 2, (low + high) / 2] };
 }
 
+function palette(value) {
+  const hexes = Array.isArray(value) ? value : [value];
+  return (hexes.length ? hexes.slice(0,3) : ['#ffffff']).flatMap(tint);
+}
+
 function tint(value) {
-  let hex = /^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(value) ? value.slice(1) : '54c9ae';
+  let hex = /^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(value) ? value.slice(1) : 'ffffff';
   if (hex.length === 3) hex = [...hex].map(c => c + c).join('');
   return [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
 }
@@ -270,7 +287,7 @@ function render(container, points, initialColor) {
   let yaw = yaw0,
     pitch = pitch0,
     factor = 1,
-    color = tint(initialColor),
+    color = palette(initialColor),
     frame = 0,
     disposed = false;
   function draw() {
@@ -398,7 +415,7 @@ function render(container, points, initialColor) {
   return {
     reset,
     setColor(value) {
-      color = tint(value);
+      color = palette(value);
       update();
     },
     dispose() {
