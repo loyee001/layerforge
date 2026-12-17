@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start -H 127.0.0.1 -p 4317",
     "check": "tsc --noEmit",
-    "test": "node tests/api.mjs && node tests/accounts.mjs && node tests/native.mjs",
+    "test": "node tests/api.mjs && node tests/accounts.mjs && node tests/native.mjs && node tests/phone.mjs",
     "test:ui": "node tests/flow.cjs && node tests/member-ui.cjs"
   },
   "dependencies": {
